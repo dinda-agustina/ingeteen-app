@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -21,49 +22,76 @@ class TaskCard extends StatelessWidget {
 
   static const navy = Color(0xFF26364D);
 
+  // Overdue dihitung langsung berdasarkan deadline aktual.
+  // Task yang sudah selesai tidak pernah dianggap overdue.
+  bool get _isOverdue {
+    return !task.isCompleted &&
+        task.deadline.isBefore(DateTime.now());
+  }
+
+  // Warna border berdasarkan status tugas.
   Color _getBorderColor() {
     if (task.isCompleted) {
       return const Color(0xFFC8C8C8);
     }
 
+    if (_isOverdue) {
+      return Colors.red.shade800;
+    }
+
     switch (task.deadlineLevel) {
       case DeadlineLevel.urgent:
         return Colors.red.shade400;
+
       case DeadlineLevel.near:
         return Colors.orange.shade400;
+
       case DeadlineLevel.safe:
         return Colors.green.shade400;
     }
   }
 
+  // Warna teks status tugas.
   Color _getPriorityColor() {
     if (task.isCompleted) {
       return const Color(0xFF858585);
     }
 
+    if (_isOverdue) {
+      return Colors.red.shade900;
+    }
+
     switch (task.deadlineLevel) {
       case DeadlineLevel.urgent:
         return Colors.red.shade700;
+
       case DeadlineLevel.near:
         return Colors.orange.shade700;
+
       case DeadlineLevel.safe:
         return Colors.green.shade700;
     }
   }
 
+  // Label status tugas.
   String _getPriorityText() {
     if (task.isCompleted) return 'Completed';
+
+    if (_isOverdue) return 'Overdue';
 
     switch (task.deadlineLevel) {
       case DeadlineLevel.urgent:
         return 'Urgent';
+
       case DeadlineLevel.near:
         return 'Due Soon';
+
       case DeadlineLevel.safe:
         return 'On Track';
     }
   }
 
+  // Checkbox untuk mengubah status tugas.
   Widget _buildCheckbox() {
     return SizedBox(
       width: 30,
@@ -73,15 +101,24 @@ class TaskCard extends StatelessWidget {
         onChanged: (_) => onChanged(),
         activeColor: const Color(0xFF858585),
         checkColor: Colors.white,
-        side: const BorderSide(color: Color(0xFF8793A3), width: 1.5),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+        side: const BorderSide(
+          color: Color(0xFF8793A3),
+          width: 1.5,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(4),
+        ),
         visualDensity: VisualDensity.compact,
         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
     );
   }
 
-  Widget _buildLabelAndDeadline(String deadlineText, bool completed) {
+  // Label dan informasi deadline.
+  Widget _buildLabelAndDeadline(
+    String deadlineText,
+    bool completed,
+  ) {
     final trimmedLabel = labelName.trim();
 
     return Row(
@@ -90,7 +127,10 @@ class TaskCard extends StatelessWidget {
           Flexible(
             child: Container(
               constraints: const BoxConstraints(maxWidth: 115),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 8,
+                vertical: 4,
+              ),
               decoration: BoxDecoration(
                 color: labelColor.withValues(alpha: 0.28),
                 borderRadius: BorderRadius.circular(6),
@@ -144,14 +184,21 @@ class TaskCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final completed = task.isCompleted;
 
-    final deadlineText = DateFormat('dd MMM yyyy, HH:mm').format(task.deadline);
+    final deadlineText = DateFormat(
+      'dd MMM yyyy, HH:mm',
+    ).format(task.deadline);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        color: completed ? const Color(0xFFE5E5E5) : Colors.white,
+        color: completed
+            ? const Color(0xFFE5E5E5)
+            : Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: _getBorderColor(), width: 1.3),
+        border: Border.all(
+          color: _getBorderColor(),
+          width: 1.3,
+        ),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(11),
@@ -160,7 +207,10 @@ class TaskCard extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 11,
+                vertical: 10,
+              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -179,11 +229,14 @@ class TaskCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
-                              color: completed ? const Color(0xFF777777) : navy,
+                              color: completed
+                                  ? const Color(0xFF777777)
+                                  : navy,
                               decoration: completed
                                   ? TextDecoration.lineThrough
                                   : TextDecoration.none,
-                              decorationColor: const Color(0xFF777777),
+                              decorationColor:
+                                  const Color(0xFF777777),
                               decorationThickness: 1.5,
                             ),
                           ),
@@ -226,7 +279,10 @@ class TaskCard extends StatelessWidget {
                   const SizedBox(height: 6),
 
                   // LABEL AND DEADLINE
-                  _buildLabelAndDeadline(deadlineText, completed),
+                  _buildLabelAndDeadline(
+                    deadlineText,
+                    completed,
+                  ),
                 ],
               ),
             ),

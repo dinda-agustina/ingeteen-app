@@ -188,6 +188,371 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // Focus of the Day: pilih satu Task aktif dengan deadline
+  // yang masih akan tiba dalam 24 jam ke depan.
+  TaskModel? _getFocusTask(List<TaskModel> tasks, DateTime now) {
+    final candidates = tasks.where((task) {
+      if (task.isCompleted || !task.deadline.isAfter(now)) {
+        return false;
+      }
+
+      return task.deadline.difference(now) < const Duration(hours: 24);
+    }).toList()
+      ..sort((a, b) => a.deadline.compareTo(b.deadline));
+
+    return candidates.isEmpty ? null : candidates.first;
+  }
+
+  // Prioritas tampilan Pending: Overdue, Urgent, Due Soon, On Track.
+  int _pendingPriority(TaskModel task, DateTime now) {
+    if (!task.isCompleted && task.deadline.isBefore(now)) {
+      return 0; // Overdue
+    }
+
+    switch (task.deadlineLevel) {
+      case DeadlineLevel.urgent:
+        return 1;
+      case DeadlineLevel.near:
+        return 2;
+      case DeadlineLevel.safe:
+        return 3;
+    }
+  }
+
+  String _formatRemainingTime(DateTime deadline, DateTime now) {
+    final remaining = deadline.difference(now);
+    final hours = remaining.inHours;
+    final minutes = remaining.inMinutes.remainder(60);
+
+    if (hours > 0) {
+      return 'Due in ${hours}h ${minutes}m';
+    }
+
+    return 'Due in ${remaining.inMinutes}m';
+  }
+
+  // FOCUS OF THE DAY - card ringkas untuk layout dua kolom.
+  Widget _buildFocusOfDayCard(
+    TaskModel? task, {
+    required bool hasOverdueTasks,
+  }) {
+    return Container(
+      height: 164,
+      padding: const EdgeInsets.all(11),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(
+          color: orange.withValues(alpha: 0.75),
+          width: 1.1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: navy.withValues(alpha: 0.035),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: task == null
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Row(
+                  children: [
+                    Icon(
+                      Icons.center_focus_strong_rounded,
+                      color: navy,
+                      size: 15,
+                    ),
+                    SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'FOCUS TODAY',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: navy,
+                          fontSize: 8,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.2,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const Spacer(),
+                Icon(
+                  hasOverdueTasks
+                      ? Icons.schedule_rounded
+                      : Icons.check_circle_outline_rounded,
+                  color: hasOverdueTasks
+                      ? const Color(0xFFB7791F)
+                      : const Color(0xFF4C9B63),
+                  size: 25,
+                ),
+                const SizedBox(height: 7),
+                Text(
+                  hasOverdueTasks ? 'Let’s catch up!' : 'All caught up!',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: navy,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  hasOverdueTasks
+                      ? 'Review your overdue tasks.'
+                      : 'No task due in 24 hours.',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: mutedText,
+                    fontSize: 8,
+                    height: 1.3,
+                  ),
+                ),
+                const Spacer(),
+              ],
+            )
+          : Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: () => _openTaskDetail(task),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.center_focus_strong_rounded,
+                          color: navy,
+                          size: 15,
+                        ),
+                        const SizedBox(width: 6),
+                        const Expanded(
+                          child: Text(
+                            'FOCUS TODAY',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: navy,
+                              fontSize: 8,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 5,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFF1D6),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Text(
+                            '24H',
+                            style: TextStyle(
+                              color: Color(0xFF9A6815),
+                              fontSize: 7,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Spacer(),
+                    Text(
+                      task.judul,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: navy,
+                        fontSize: 11,
+                        height: 1.25,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.access_time_rounded,
+                          color: Color(0xFFB7791F),
+                          size: 12,
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            _formatRemainingTime(task.deadline, DateTime.now()),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFF9A6815),
+                              fontSize: 8,
+                              height: 1.2,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Spacer(),
+                    const Align(
+                      alignment: Alignment.centerRight,
+                      child: Icon(
+                        Icons.arrow_forward_rounded,
+                        color: navy,
+                        size: 14,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+    );
+  }
+
+  // WEEKLY WORKLOAD - ringkasan beban Task dalam tujuh hari ke depan.
+  Widget _buildWeeklyWorkloadCard({
+    required int total,
+    required int urgent,
+    required int dueSoon,
+    required int onTrack,
+  }) {
+    const urgentColor = Color(0xFFE06464);
+    const dueSoonColor = Color(0xFFE9A52B);
+    const onTrackColor = Color(0xFF55A875);
+
+    Widget legendItem(Color color, String label, int count) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 4),
+          Text(
+            '$count $label',
+            style: const TextStyle(
+              color: mutedText,
+              fontSize: 7,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      );
+    }
+
+    final segments = <Widget>[];
+    if (urgent > 0) {
+      segments.add(Expanded(flex: urgent, child: Container(color: urgentColor)));
+    }
+    if (dueSoon > 0) {
+      segments.add(Expanded(flex: dueSoon, child: Container(color: dueSoonColor)));
+    }
+    if (onTrack > 0) {
+      segments.add(Expanded(flex: onTrack, child: Container(color: onTrackColor)));
+    }
+
+    return Container(
+      height: 164,
+      padding: const EdgeInsets.all(11),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: const Color(0xFFE9E2D4), width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: navy.withValues(alpha: 0.035),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.calendar_view_week_rounded, color: navy, size: 15),
+              SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'THIS WEEK',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: navy,
+                    fontSize: 8,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.2,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const Spacer(),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                '$total',
+                style: const TextStyle(
+                  color: navy,
+                  fontSize: 27,
+                  height: 0.95,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(width: 5),
+              const Padding(
+                padding: EdgeInsets.only(bottom: 2),
+                child: Text(
+                  'tasks',
+                  style: TextStyle(color: mutedText, fontSize: 8),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'due in 7 days',
+            style: TextStyle(color: mutedText, fontSize: 8),
+          ),
+          const Spacer(),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: SizedBox(
+              height: 6,
+              child: total == 0
+                  ? Container(color: lightCream)
+                  : Row(children: segments),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 7,
+            runSpacing: 5,
+            children: [
+              legendItem(urgentColor, 'Urgent', urgent),
+              legendItem(dueSoonColor, 'Soon', dueSoon),
+              legendItem(onTrackColor, 'On track', onTrack),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = context.watch<AuthProvider>().user;
@@ -206,15 +571,54 @@ class _HomeScreenState extends State<HomeScreen> {
       return user != null && task.userId == user.id;
     }).toList();
 
+    final now = DateTime.now();
+    final pendingTasks = allTasks
+        .where((task) => !task.isCompleted)
+        .toList();
+    final overdueTasks = pendingTasks
+        .where((task) => task.deadline.isBefore(now))
+        .toList();
+    final focusTask = _getFocusTask(allTasks, now);
+
+    // Weekly Workload menghitung deadline mendatang sampai 7 hari ke depan.
+    final weeklyEnd = now.add(const Duration(days: 7));
+    final weeklyTasks = pendingTasks.where((task) {
+      return task.deadline.isAfter(now) &&
+          !task.deadline.isAfter(weeklyEnd);
+    }).toList();
+
+    final urgentCount = weeklyTasks.where((task) {
+      return task.deadline.difference(now) < const Duration(hours: 24);
+    }).length;
+    final dueSoonCount = weeklyTasks.where((task) {
+      final remaining = task.deadline.difference(now);
+      return remaining >= const Duration(hours: 24) &&
+          remaining < const Duration(days: 3);
+    }).length;
+    final onTrackCount = weeklyTasks.length - urgentCount - dueSoonCount;
+
     final baseTabTasks = selectedTab == 0
-        ? allTasks.where((task) => !task.isCompleted).toList()
+        ? pendingTasks
         : allTasks.where((task) => task.isCompleted).toList();
 
+    // Filter Urgent tetap tersedia, tetapi tidak memasukkan Overdue.
     final tabTasks = _showUrgentOnly
         ? baseTabTasks
-            .where((task) => task.deadlineLevel == DeadlineLevel.urgent)
+            .where((task) =>
+                !task.deadline.isBefore(now) &&
+                task.deadlineLevel == DeadlineLevel.urgent)
             .toList()
         : baseTabTasks;
+
+    // Hanya Pending yang diurutkan. Completed mempertahankan urutan lama.
+    if (selectedTab == 0) {
+      tabTasks.sort((a, b) {
+        final priorityComparison =
+            _pendingPriority(a, now).compareTo(_pendingPriority(b, now));
+        if (priorityComparison != 0) return priorityComparison;
+        return a.deadline.compareTo(b.deadline);
+      });
+    }
 
     final query = searchQuery.trim().toLowerCase();
 
@@ -375,7 +779,34 @@ class _HomeScreenState extends State<HomeScreen> {
                 'Organize your priorities and get things done.',
                 style: TextStyle(fontSize: 10, color: mutedText),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
+
+              // FOCUS OF THE DAY + WEEKLY WORKLOAD berdampingan
+              // agar lebih hemat ruang tanpa menghilangkan fitur lama.
+              if (!taskProvider.isLoading && taskProvider.errorMessage == null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: _buildFocusOfDayCard(
+                          focusTask,
+                          hasOverdueTasks: overdueTasks.isNotEmpty,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _buildWeeklyWorkloadCard(
+                          total: weeklyTasks.length,
+                          urgent: urgentCount,
+                          dueSoon: dueSoonCount,
+                          onTrack: onTrackCount,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
 
               // PENDING AND COMPLETED TABS
               Container(

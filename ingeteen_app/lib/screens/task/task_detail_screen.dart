@@ -22,6 +22,10 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
   static const Color cream = Color(0xFFF9F5E9);
   static const Color orange = Color(0xFFFFB31A);
   static const Color mutedText = Color(0xFF999999);
+  bool _isOverdue(TaskModel task) {
+    return !task.isCompleted &&
+        task.deadline.isBefore(DateTime.now());
+  }
 
   // Reminder masih bersifat sementara.
   bool _reminderThreeDays = true;
@@ -36,6 +40,10 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
   Color _priorityColor(TaskModel task) {
     if (task.isCompleted) {
       return const Color(0xFF858585);
+    }
+
+    if (_isOverdue(task)) {
+      return Colors.red.shade900;
     }
 
     switch (task.deadlineLevel) {
@@ -56,6 +64,10 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       return 'Completed';
     }
 
+    if (_isOverdue(task)) {
+      return 'Overdue';
+    }
+
     switch (task.deadlineLevel) {
       case DeadlineLevel.urgent:
         return 'Urgent';
@@ -73,6 +85,116 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     await Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => TaskFormScreen(task: task)),
+    );
+  }
+
+  // DEADLINE RESCUE CARD
+  Widget _buildDeadlineRescueCard(TaskModel task) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(
+          color: const Color(0xFFE8B9B3),
+          width: 1.2,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFFE9E9),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.calendar_today_rounded,
+                  color: Color(0xFFB7473C),
+                  size: 17,
+                ),
+              ),
+              const SizedBox(width: 9),
+              const Expanded(
+                child: Text(
+                  'Deadline Rescue',
+                  style: TextStyle(
+                    color: navy,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFE9E9),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Text(
+                  'OVERDUE',
+                  style: TextStyle(
+                    color: Color(0xFFB7473C),
+                    fontSize: 8,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 10),
+
+          const Text(
+            "Missed the deadline? It's okay. "
+            "You can still make a new plan and get back on track.",
+            style: TextStyle(
+              color: mutedText,
+              fontSize: 10,
+              height: 1.5,
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
+          SizedBox(
+            width: double.infinity,
+            height: 38,
+            child: ElevatedButton.icon(
+              onPressed: (_isDeleting || _isArchiving)
+                  ? null
+                  : () => _editTask(task),
+              icon: const Icon(
+                Icons.edit_calendar_outlined,
+                size: 15,
+              ),
+              label: const Text(
+                'Reschedule Deadline',
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: orange,
+                foregroundColor: navy,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(9),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -635,6 +757,12 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                   ],
                 ),
               ),
+
+              // DEADLINE RESCUE
+              if (_isOverdue(currentTask)) ...[
+                const SizedBox(height: 14),
+                _buildDeadlineRescueCard(currentTask),
+              ],
 
               const SizedBox(height: 14),
 

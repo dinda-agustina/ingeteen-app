@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -32,9 +33,8 @@ class _LoginScreenState extends State<LoginScreen> {
     if (_error != null) setState(() => _error = null);
   }
 
-  
   Future<void> _submit() async {
-    // Hindari submit berulang saat request sedang berjalan.
+    // Prevent multiple submissions while the request is in progress.
     if (context.read<AuthProvider>().isLoading) return;
 
     FocusScope.of(context).unfocus();
@@ -42,10 +42,10 @@ class _LoginScreenState extends State<LoginScreen> {
     final username = _usernameC.text.trim();
     final password = _passwordC.text;
 
-    // Validasi input
+    // Input validation
     if (username.isEmpty || password.isEmpty) {
       setState(() {
-        _error = 'Username dan password wajib diisi.';
+        _error = 'Username and password are required.';
       });
       return;
     }
@@ -57,7 +57,6 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted) return;
 
     if (ok) {
-
       Navigator.pushNamedAndRemoveUntil(
         context,
         AppRoutes.home,
@@ -67,14 +66,13 @@ class _LoginScreenState extends State<LoginScreen> {
       await showAppResultDialog(
         context,
         isSuccess: false,
-        title: 'Login Gagal',
+        title: 'Login Failed',
         message: auth.error ??
-            'Username atau password tidak sesuai. Silakan coba lagi.',
-        buttonText: 'Coba Lagi',
+            'Incorrect username or password. Please try again.',
+        buttonText: 'Try Again',
       );
     }
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -96,7 +94,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     const AppLogo(fontSize: 16),
                     const SizedBox(height: 28),
                     const Text(
-                      'Selamat datang\nkembali!',
+                      'Welcome\nback!',
                       style: TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.w700,
@@ -105,7 +103,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'Masuk untuk melanjutkan catatan dan jadwal tugasmu.',
+                      'Log in to continue managing your notes and task schedule.',
                       style: TextStyle(fontSize: 11, color: AppColors.textGrey),
                     ),
                     const SizedBox(height: 24),
@@ -136,7 +134,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     const Spacer(),
                     const Center(
                       child: Text(
-                        'Belum punya akun?',
+                        "Don't have an account?",
                         style: TextStyle(
                           fontSize: 11,
                           color: AppColors.textGrey,
@@ -145,7 +143,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 8),
                     CustomButton(
-                      text: 'Daftar',
+                      text: 'Sign Up',
                       icon: Icons.person_add_alt_1_outlined,
                       isOutlined: true,
                       onPressed: () =>

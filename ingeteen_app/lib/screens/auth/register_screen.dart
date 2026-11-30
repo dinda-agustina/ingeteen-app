@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -23,7 +24,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _confirmC = TextEditingController();
 
   bool _submitted = false;
-  String? _serverError; // mis. "Username sudah digunakan."
+  String? _serverError; // e.g. "Username is already taken."
 
   @override
   void dispose() {
@@ -43,14 +44,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
       : Validators.confirmPassword(_passwordC.text, _confirmC.text);
 
   Future<void> _submit() async {
-  // Mencegah request register berulang.
+    // Prevent repeated registration requests.
     if (context.read<AuthProvider>().isLoading) return;
 
     FocusScope.of(context).unfocus();
 
     setState(() => _submitted = true);
 
-    // Validasi input lokal
+    // Local input validation
     if (_usernameError != null ||
         _passwordError != null ||
         _confirmError != null) {
@@ -70,9 +71,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
       await showAppResultDialog(
         context,
         isSuccess: true,
-        title: 'Pendaftaran Berhasil',
+        title: 'Registration Successful',
         message:
-            'Akun berhasil dibuat. Silakan login menggunakan akun tersebut.',
+            'Your account has been created successfully. Please log in using your new account.',
         buttonText: 'Done',
       );
 
@@ -83,10 +84,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
       await showAppResultDialog(
         context,
         isSuccess: false,
-        title: 'Pendaftaran Gagal',
+        title: 'Registration Failed',
         message: auth.error ??
-            'Akun belum berhasil dibuat. Silakan coba lagi.',
-        buttonText: 'Coba Lagi',
+            'Your account could not be created. Please try again.',
+        buttonText: 'Try Again',
       );
     }
   }
@@ -124,12 +125,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
               const SizedBox(height: 28),
               const Text(
-                'Buat akun pelajar',
+                'Create Your Student Account',
                 style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 8),
               const Text(
-                'Satu langkah lagi menuju hari yang lebih teratur.',
+                'One step closer to a more organized day.',
                 style: TextStyle(fontSize: 11, color: AppColors.textGrey),
               ),
               const SizedBox(height: 24),
@@ -153,7 +154,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
               const SizedBox(height: 16),
               CustomTextField(
-                label: 'Konfirmasi Password',
+                label: 'Confirm Password',
                 hint: '',
                 controller: _confirmC,
                 prefixIcon: Icons.shield_outlined,
@@ -165,22 +166,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
               RequirementBox(
                 items: [
                   RequirementItem(
-                    'Username valid',
+                    'Valid username',
                     Validators.username(_usernameC.text) == null,
                   ),
                   RequirementItem(
-                    '8+ karakter, huruf dan angka',
+                    '8+ characters, letters and numbers',
                     Validators.password(password) == null,
                   ),
                   RequirementItem(
-                    'Password harus sama',
+                    'Passwords must match',
                     password.isNotEmpty && password == _confirmC.text,
                   ),
                 ],
               ),
               const SizedBox(height: 16),
               CustomButton(
-                text: 'Daftar Sekarang',
+                text: 'Sign Up Now',
                 icon: Icons.person_add_alt_1_outlined,
                 isLoading: isLoading,
                 onPressed: _submit,
@@ -191,13 +192,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Text(
-                      'Sudah punya akun? ',
+                      'Already have an account? ',
                       style: TextStyle(fontSize: 11, color: AppColors.textGrey),
                     ),
                     GestureDetector(
                       onTap: () => Navigator.pop(context),
                       child: const Text(
-                        'Kembali ke Login',
+                        'Back to Login',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
