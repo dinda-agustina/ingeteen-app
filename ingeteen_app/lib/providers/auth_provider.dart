@@ -2,11 +2,19 @@ import 'package:flutter/foundation.dart';
 
 import '../models/user_model.dart';
 import '../services/auth_service.dart';
+import '../services/reminder_coordinator.dart';
 
 class AuthProvider extends ChangeNotifier {
   final AuthService _service;
+  final ReminderCoordinator? _reminderCoordinator;
 
-  AuthProvider({AuthService? service}) : _service = service ?? AuthService();
+  AuthProvider({
+    AuthService? service,
+    ReminderCoordinator? reminderCoordinator,
+  })  : _service = service ?? AuthService(),
+        // Parameter publik dipetakan ke field privat.
+        // ignore: prefer_initializing_formals
+        _reminderCoordinator = reminderCoordinator;
 
   UserModel? _user;
   bool _isLoading = false;
@@ -26,6 +34,11 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
+      // Jika login dilakukan ketika akun lain masih aktif, batalkan seluruh
+      // notifikasi sebelum token akun diganti.
+      if (_user != null) {
+        await _reminderCoordinator?.cancelAllNotifications();
+      }
       _user = await _service.login(username, password);
       return true;
     } on AuthException catch (e) {
@@ -64,8 +77,13 @@ class AuthProvider extends ChangeNotifier {
 
     try {
       _user = await _service.getCurrentUser();
-    } on AuthException {
+    } on AuthException catch (error) {
       _user = null;
+      if (error.statusCode == 401) {
+        // Token baru dihapus setelah notifikasi akun lama dibatalkan.
+        await _reminderCoordinator?.cancelAllNotifications();
+        await _service.clearLocalToken();
+      }
     } finally {
       _initialized = true;
       _isLoading = false;
@@ -79,6 +97,8 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
+      // Wajib dilakukan sebelum AuthService menghapus token lokal.
+      await _reminderCoordinator?.cancelAllNotifications();
       await _service.logout();
     } finally {
       _user = null;

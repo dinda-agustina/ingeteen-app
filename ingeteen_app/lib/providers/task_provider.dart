@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 
 import '../models/task_model.dart';
 import '../services/task_service.dart';
+import '../services/reminder_coordinator.dart';
 
 // Data tugas yang ditampilkan di Trash.
 class TrashedTask {
@@ -28,9 +29,28 @@ class ArchivedTask {
 
 class TaskProvider extends ChangeNotifier {
   final TaskService _taskService;
+  final ReminderCoordinator? _reminderCoordinator;
 
-  TaskProvider({TaskService? taskService})
-      : _taskService = taskService ?? TaskService();
+  TaskProvider({
+    TaskService? taskService,
+    ReminderCoordinator? reminderCoordinator,
+  })  : _taskService = taskService ?? TaskService(),
+        // Parameter publik dipetakan ke field privat.
+        // ignore: prefer_initializing_formals
+        _reminderCoordinator = reminderCoordinator;
+
+  Future<void> _syncReminders(int userId) async {
+    try {
+      await _reminderCoordinator?.syncAll(
+        tasks: _tasks,
+        userId: userId,
+      );
+    } catch (error, stackTrace) {
+      // Kegagalan reminder tidak boleh menggagalkan operasi task.
+      debugPrint('TaskProvider gagal menyinkronkan reminder: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
+  }
 
   // =========================
   // STATE
@@ -72,7 +92,7 @@ class TaskProvider extends ChangeNotifier {
   // LOAD TASKS (HOME)
   // =========================
 
-  Future<void> loadTasks() async {
+  Future<void> loadTasks({required int userId}) async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
@@ -87,10 +107,13 @@ class TaskProvider extends ChangeNotifier {
         ..addAll(
           result.where(
             (task) =>
+                task.userId == userId &&
                 task.archivedAt == null &&
                 task.deletedAt == null,
           ),
         );
+
+      await _syncReminders(userId);
     } catch (e) {
       _errorMessage = e.toString();
     } finally {
@@ -99,8 +122,8 @@ class TaskProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> refreshTasks() async {
-    await loadTasks();
+  Future<void> refreshTasks({required int userId}) async {
+    await loadTasks(userId: userId);
   }
 
   // =========================
@@ -193,11 +216,13 @@ class TaskProvider extends ChangeNotifier {
       );
 
       if (newTask.archivedAt == null &&
-          newTask.deletedAt == null) {
+          newTask.deletedAt == null &&
+          newTask.userId == userId) {
         _tasks.add(newTask);
       }
 
       notifyListeners();
+      await _syncReminders(userId);
     } catch (e) {
       _errorMessage = e.toString();
       rethrow;
@@ -243,6 +268,7 @@ class TaskProvider extends ChangeNotifier {
         _tasks[index] = updatedTask;
         notifyListeners();
       }
+      await _syncReminders(existingTask.userId);
     } catch (e) {
       _errorMessage = e.toString();
       rethrow;
@@ -264,8 +290,12 @@ class TaskProvider extends ChangeNotifier {
       // Soft delete melalui Laravel API.
       await _taskService.deleteTask(id);
 
-      // Muat ulang Home dan Trash dari database.
-      await loadTasks();
+      // API delete sukses: keluarkan task dari daftar aktif segera, lalu sync.
+      _tasks.removeWhere(
+        (task) => task.id == id && task.userId == ownerId,
+      );
+      notifyListeners();
+      await _syncReminders(ownerId);
       await loadTrash(ownerId);
 
     } catch (e) {
@@ -289,8 +319,12 @@ class TaskProvider extends ChangeNotifier {
       // Simpan archived_at melalui Laravel API.
       await _taskService.archiveTask(id);
 
-      // Perbarui Home dan Archive dari database.
-      await loadTasks();
+      // Task tidak lagi aktif dan tidak boleh memiliki reminder.
+      _tasks.removeWhere(
+        (task) => task.id == id && task.userId == ownerId,
+      );
+      notifyListeners();
+      await _syncReminders(ownerId);
       await loadArchive(ownerId);
 
     } catch (e) {
@@ -309,10 +343,19 @@ class TaskProvider extends ChangeNotifier {
   }) async {
     try {
       // Hapus archived_at melalui Laravel API.
-      await _taskService.unarchiveTask(id);
+      final restoredTask = await _taskService.unarchiveTask(id);
 
-      // Muat ulang data agar status sesuai database.
-      await loadTasks();
+      if (restoredTask.userId == userId &&
+          restoredTask.archivedAt == null &&
+          restoredTask.deletedAt == null) {
+        _tasks.removeWhere(
+          (task) => task.id == id && task.userId == userId,
+        );
+        _tasks.add(restoredTask);
+        notifyListeners();
+      }
+
+      await _syncReminders(userId);
       await loadArchive(userId);
 
     } catch (e) {
@@ -333,7 +376,8 @@ class TaskProvider extends ChangeNotifier {
       // Soft delete juga berlaku untuk tugas yang diarsipkan.
       await _taskService.deleteTask(id);
 
-      // Perbarui kedua daftar.
+      // Archive tidak ikut daftar aktif, tetapi tetap sync sebagai jaring aman.
+      await _syncReminders(userId);
       await loadArchive(userId);
       await loadTrash(userId);
 
@@ -353,12 +397,21 @@ class TaskProvider extends ChangeNotifier {
   }) async {
     try {
       // Restore deleted_at melalui Laravel API.
-      await _taskService.restoreTask(id);
+      final restoredTask = await _taskService.restoreTask(id);
 
       // archived_at tidak dihapus oleh proses restore.
-      // Jika sebelumnya diarsipkan, tugas kembali ke Archive.
-      // Jika tidak, tugas kembali ke Home.
-      await loadTasks();
+      // Hanya task non-archive yang kembali masuk ke daftar aktif.
+      if (restoredTask.userId == userId &&
+          restoredTask.archivedAt == null &&
+          restoredTask.deletedAt == null) {
+        _tasks.removeWhere(
+          (task) => task.id == id && task.userId == userId,
+        );
+        _tasks.add(restoredTask);
+        notifyListeners();
+      }
+
+      await _syncReminders(userId);
       await loadArchive(userId);
       await loadTrash(userId);
 
@@ -380,8 +433,15 @@ class TaskProvider extends ChangeNotifier {
       // Hapus permanen melalui endpoint /force.
       await _taskService.deleteTaskForever(id);
 
-      // Perbarui daftar Trash dari database.
+      // Pengaturan khusus task hanya dihapus setelah Delete Forever sukses.
+      await _reminderCoordinator?.removeTaskSettings(
+        userId: userId,
+        taskId: id,
+      );
+
+      // Perbarui daftar Trash dan sinkronkan kembali task aktif.
       await loadTrash(userId);
+      await _syncReminders(userId);
 
     } catch (e) {
       _errorMessage = e.toString();
@@ -417,6 +477,7 @@ class TaskProvider extends ChangeNotifier {
         _tasks[index] = updatedTask;
         notifyListeners();
       }
+      await _syncReminders(existingTask.userId);
     } catch (e) {
       _errorMessage = e.toString();
       rethrow;

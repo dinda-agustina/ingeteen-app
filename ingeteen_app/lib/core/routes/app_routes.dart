@@ -7,6 +7,8 @@ import '../../screens/splash/splash_screen.dart';
 import '../../screens/label/label_screen.dart';
 import '../../screens/trash/trash_screen.dart';
 import '../../screens/archive/archive_screen.dart';
+import '../../screens/settings/notification_settings_screen.dart';
+import '../../screens/profile/profile_screen.dart';
 
 class AppRoutes {
   AppRoutes._();
@@ -18,6 +20,8 @@ class AppRoutes {
   static const label = '/label';
   static const trash = '/trash';
   static const archive = '/archive';
+  static const notificationSettings = '/notification-settings';
+  static const profile = '/profile';
 
   static Map<String, WidgetBuilder> get routes => {
         splash: (_) => const SplashScreen(),
@@ -27,5 +31,7 @@ class AppRoutes {
         label: (_) => const LabelScreen(),
         trash: (_) => const TrashScreen(),
         archive: (_) => const ArchiveScreen(),
+        notificationSettings: (_) => const NotificationSettingsScreen(),
+        profile: (_) => const ProfileScreen(),
       };
 }

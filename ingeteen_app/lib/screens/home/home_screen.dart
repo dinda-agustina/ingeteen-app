@@ -43,7 +43,10 @@ class _HomeScreenState extends State<HomeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
-      context.read<TaskProvider>().loadTasks();
+      final userId = context.read<AuthProvider>().user?.id;
+      if (userId != null) {
+        context.read<TaskProvider>().loadTasks(userId: userId);
+      }
       context.read<LabelProvider>().loadLabels(forceRefresh: true);
     });
   }
@@ -87,6 +90,22 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     return greetings[day % greetings.length];
+  }
+
+  String _getUserInitials(String username) {
+    final parts = username
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((part) => part.isNotEmpty)
+        .toList();
+
+    if (parts.isEmpty) return 'US';
+    if (parts.length > 1) {
+      return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
+    }
+
+    final value = parts.first;
+    return (value.length > 1 ? value.substring(0, 2) : value).toUpperCase();
   }
 
   Future<void> _openTaskForm({TaskModel? task}) async {
@@ -682,20 +701,26 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                   ),
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: const BoxDecoration(
-                      color: avatarBlue,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Center(
-                      child: Text(
-                        'US',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: navy,
+                  InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () {
+                      Navigator.pushNamed(context, AppRoutes.profile);
+                    },
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: const BoxDecoration(
+                        color: avatarBlue,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Text(
+                          _getUserInitials(user?.username ?? 'User'),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: navy,
+                          ),
                         ),
                       ),
                     ),
@@ -1159,57 +1184,79 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 child: Row(
                   children: [
-                    Container(
-                      width: 38,
-                      height: 38,
-                      decoration: const BoxDecoration(
-                        color: avatarBlue,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Center(
-                        child: Text(
-                          'US',
-                          style: TextStyle(
-                            color: navy,
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
+                    Expanded(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(10),
+                        onTap: () {
+                          Navigator.pop(context);
+                          Navigator.pushNamed(context, AppRoutes.profile);
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 38,
+                                height: 38,
+                                decoration: const BoxDecoration(
+                                  color: avatarBlue,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    _getUserInitials(username),
+                                    style: const TextStyle(
+                                      color: navy,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      username,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: navy,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 3),
+                                    const Text(
+                                      'Profile Settings',
+                                      style: TextStyle(
+                                        color: mutedText,
+                                        fontSize: 9,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            username,
-                            style: const TextStyle(
-                              color: navy,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          const Text(
-                            'Profile Settings',
-                            style: TextStyle(
-                              color: mutedText,
-                              fontSize: 9,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                     IconButton(
                       tooltip: 'Log out',
-                      onPressed: () {
-                        context.read<AuthProvider>().logout();
+                      onPressed: () async {
+                        final authProvider = context.read<AuthProvider>();
+                        final navigator = Navigator.of(context);
 
-                        Navigator.pushNamedAndRemoveUntil(
-                          context,
+                        await authProvider.logout();
+
+                        if (!navigator.mounted) return;
+
+                        navigator.pushNamedAndRemoveUntil(
                           AppRoutes.login,
-                          (_) => false,
+                          (route) => false,
                         );
                       },
                       icon: const Icon(

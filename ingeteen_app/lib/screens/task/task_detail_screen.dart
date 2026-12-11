@@ -1,11 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
-import '../../models/task_model.dart';
+import '../../core/notifications/reminder_planner.dart';
+import '../../core/notifications/reminder_settings.dart';
 import '../../models/label_model.dart';
-import '../../providers/task_provider.dart';
+import '../../models/task_model.dart';
 import '../../providers/label_provider.dart';
+import '../../providers/task_provider.dart';
+import '../../services/reminder_coordinator.dart';
 import 'task_form_screen.dart';
 
 class TaskDetailScreen extends StatefulWidget {
@@ -22,15 +27,88 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
   static const Color cream = Color(0xFFF9F5E9);
   static const Color orange = Color(0xFFFFB31A);
   static const Color mutedText = Color(0xFF999999);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final tasks = context.read<TaskProvider>().tasks;
+      unawaited(
+        context.read<ReminderCoordinator>().reloadSettings(
+              userId: widget.task.userId,
+              tasks: tasks,
+            ),
+      );
+    });
+  }
+
+  Future<void> _updateTaskReminder(
+    TaskModel task,
+    ReminderType type,
+    bool enabled,
+  ) async {
+    final coordinator = context.read<ReminderCoordinator>();
+    final taskProvider = context.read<TaskProvider>();
+    final current = coordinator.taskSettingsFor(task.id);
+
+    final updated = switch (type) {
+      ReminderType.d3 => current.copyWith(d3Enabled: enabled),
+      ReminderType.d1 => current.copyWith(d1Enabled: enabled),
+      ReminderType.dueDay => current.copyWith(dueDayEnabled: enabled),
+    };
+
+    final tasks = taskProvider.tasks;
+    final tasksForSync = tasks.any((item) => item.id == task.id)
+        ? tasks
+        : [...tasks, task];
+
+    await coordinator.updateTaskSettings(
+      userId: task.userId,
+      taskId: task.id,
+      tasks: tasksForSync,
+      settings: updated,
+    );
+  }
+
+  Future<void> _resetTaskReminderType(
+    TaskModel task,
+    ReminderType type,
+  ) async {
+    final coordinator = context.read<ReminderCoordinator>();
+    final taskProvider = context.read<TaskProvider>();
+    final tasks = taskProvider.tasks;
+    final tasksForSync = tasks.any((item) => item.id == task.id)
+        ? tasks
+        : [...tasks, task];
+
+    await coordinator.resetTaskReminderTypeToGlobal(
+      userId: task.userId,
+      taskId: task.id,
+      type: type,
+      tasks: tasksForSync,
+    );
+  }
+
+  Future<void> _resetAllTaskReminders(TaskModel task) async {
+    final coordinator = context.read<ReminderCoordinator>();
+    final taskProvider = context.read<TaskProvider>();
+    final tasks = taskProvider.tasks;
+    final tasksForSync = tasks.any((item) => item.id == task.id)
+        ? tasks
+        : [...tasks, task];
+
+    await coordinator.resetAllTaskRemindersToGlobal(
+      userId: task.userId,
+      taskId: task.id,
+      tasks: tasksForSync,
+    );
+  }
+
   bool _isOverdue(TaskModel task) {
     return !task.isCompleted &&
         task.deadline.isBefore(DateTime.now());
   }
-
-  // Reminder masih bersifat sementara.
-  bool _reminderThreeDays = true;
-  bool _reminderOneDay = true;
-  bool _reminderDueDay = true;
 
   bool _isDeleting = false;
   bool _isArchiving = false;
@@ -542,6 +620,20 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       );
     }
 
+    final reminderCoordinator = context.watch<ReminderCoordinator>();
+    final globalReminderSettings = reminderCoordinator.globalSettings;
+    final taskReminderSettings =
+        reminderCoordinator.taskSettingsFor(currentTask.id);
+    final reminderPlans = const ReminderPlanner().buildPlans(
+      tasks: [currentTask],
+      userId: currentTask.userId,
+      globalSettings: globalReminderSettings,
+      taskSettings: {currentTask.id: taskReminderSettings},
+      now: DateTime.now(),
+    );
+    final plannedReminderTypes =
+        reminderPlans.map((plan) => plan.type).toSet();
+
     final priorityColor = _priorityColor(currentTask);
 
     final labelColor = currentLabel?.color ?? LabelModel.defaultColor;
@@ -785,52 +877,73 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-
+                    const SizedBox(height: 5),
+                    const Text(
+                      'Choose which reminders apply to this task.',
+                      style: TextStyle(color: mutedText, fontSize: 9),
+                    ),
                     const SizedBox(height: 10),
-
+                    if (!globalReminderSettings.enabled)
+                      _buildReminderInfo(
+                        'Global notifications are turned off. Your task settings will be saved, but no reminders will be scheduled.',
+                      )
+                    else if (!reminderCoordinator.permissionGranted)
+                      _buildReminderInfo(
+                        'Notification permission is not enabled. Open Notification Settings to allow reminders.',
+                      ),
                     _buildReminder(
+                      task: currentTask,
+                      type: ReminderType.d3,
                       title: 'D-3',
                       description: 'Remind me 3 days before',
-                      value: _reminderThreeDays,
-                      onChanged: (value) {
-                        setState(() {
-                          _reminderThreeDays = value;
-                        });
-                      },
+                      globalSettings: globalReminderSettings,
+                      taskSettings: taskReminderSettings,
+                      plannedTypes: plannedReminderTypes,
+                      permissionGranted: reminderCoordinator.permissionGranted,
                     ),
-
                     const SizedBox(height: 7),
-
                     _buildReminder(
+                      task: currentTask,
+                      type: ReminderType.d1,
                       title: 'D-1',
                       description: 'Remind me one day before',
-                      value: _reminderOneDay,
-                      onChanged: (value) {
-                        setState(() {
-                          _reminderOneDay = value;
-                        });
-                      },
+                      globalSettings: globalReminderSettings,
+                      taskSettings: taskReminderSettings,
+                      plannedTypes: plannedReminderTypes,
+                      permissionGranted: reminderCoordinator.permissionGranted,
                     ),
-
                     const SizedBox(height: 7),
-
                     _buildReminder(
-                      title: 'Due day',
+                      task: currentTask,
+                      type: ReminderType.dueDay,
+                      title: 'Due Day',
                       description: 'Remind me on the due date',
-                      value: _reminderDueDay,
-                      onChanged: (value) {
-                        setState(() {
-                          _reminderDueDay = value;
-                        });
-                      },
+                      globalSettings: globalReminderSettings,
+                      taskSettings: taskReminderSettings,
+                      plannedTypes: plannedReminderTypes,
+                      permissionGranted: reminderCoordinator.permissionGranted,
                     ),
-
-                    const SizedBox(height: 8),
-
-                    const Text(
-                      'Reminder preferences are temporary and are not saved yet.',
-                      style: TextStyle(color: mutedText, fontSize: 8),
-                    ),
+                    if (taskReminderSettings.hasOverrides) ...[
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton.icon(
+                          onPressed: () => _resetAllTaskReminders(currentTask),
+                          icon: const Icon(Icons.restart_alt_rounded, size: 15),
+                          label: const Text(
+                            'Reset all to global',
+                            style: TextStyle(
+                              fontSize: 9,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          style: TextButton.styleFrom(
+                            foregroundColor: navy,
+                            visualDensity: VisualDensity.compact,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -872,12 +985,43 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
 
   // REMINDER WIDGET
   Widget _buildReminder({
+    required TaskModel task,
+    required ReminderType type,
     required String title,
     required String description,
-    required bool value,
-    required ValueChanged<bool> onChanged,
+    required GlobalNotificationSettings globalSettings,
+    required TaskReminderSettings taskSettings,
+    required Set<ReminderType> plannedTypes,
+    required bool permissionGranted,
   }) {
+    final enabled = taskSettings.isTypeEnabled(type, globalSettings);
+    final isOverridden = taskSettings.isTypeOverridden(type);
+
+    String statusText;
+    if (!globalSettings.enabled) {
+      statusText = 'Not active because global notifications are off.';
+    } else if (!enabled) {
+      statusText = isOverridden
+          ? 'Disabled specifically for this task.'
+          : 'Disabled in global settings.';
+    } else if (!permissionGranted) {
+      statusText = 'Not scheduled because notification permission is off.';
+    } else if (!plannedTypes.contains(type)) {
+      if (task.isCompleted) {
+        statusText = 'Not scheduled because this task is completed.';
+      } else if (_isOverdue(task)) {
+        statusText = 'Not scheduled because this task is overdue.';
+      } else {
+        statusText = 'Reminder time has already passed.';
+      }
+    } else if (isOverridden) {
+      statusText = 'Using a custom setting for this task.';
+    } else {
+      statusText = 'Following global settings.';
+    }
+
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(
           child: Column(
@@ -891,22 +1035,46 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-
               const SizedBox(height: 3),
-
               Text(
                 description,
                 style: const TextStyle(color: mutedText, fontSize: 8),
               ),
+              const SizedBox(height: 3),
+              Text(
+                statusText,
+                style: TextStyle(
+                  color: (!globalSettings.enabled ||
+                          !permissionGranted ||
+                          !plannedTypes.contains(type) ||
+                          !enabled)
+                      ? mutedText
+                      : const Color(0xFF6B8E6B),
+                  fontSize: 8,
+                  height: 1.25,
+                ),
+              ),
             ],
           ),
         ),
-
+        if (isOverridden)
+          IconButton(
+            tooltip: 'Follow global setting',
+            visualDensity: VisualDensity.compact,
+            constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+            padding: EdgeInsets.zero,
+            onPressed: () => _resetTaskReminderType(task, type),
+            icon: const Icon(
+              Icons.restart_alt_rounded,
+              color: mutedText,
+              size: 16,
+            ),
+          ),
         Transform.scale(
           scale: 0.78,
           child: Switch(
-            value: value,
-            onChanged: onChanged,
+            value: enabled,
+            onChanged: (value) => _updateTaskReminder(task, type, value),
             activeThumbColor: Colors.white,
             activeTrackColor: navy,
             inactiveThumbColor: Colors.white,
@@ -917,4 +1085,25 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       ],
     );
   }
+
+  Widget _buildReminderInfo(String message) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 9),
+      padding: const EdgeInsets.all(9),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF4D9),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        message,
+        style: const TextStyle(
+          color: navy,
+          fontSize: 9,
+          height: 1.4,
+        ),
+      ),
+    );
+  }
+
 }

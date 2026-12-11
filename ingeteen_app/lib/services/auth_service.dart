@@ -4,8 +4,9 @@ import 'api_service.dart';
 
 class AuthException implements Exception {
   final String message;
+  final int? statusCode;
 
-  const AuthException(this.message);
+  const AuthException(this.message, {this.statusCode});
 
   @override
   String toString() => message;
@@ -90,15 +91,22 @@ class AuthService {
 
       return UserModel.fromJson(response['data']);
     } on ApiException catch (e) {
-      if (e.statusCode == 401) {
-        await _api.deleteToken();
-      }
-
-      throw AuthException(e.message);
+      // AuthProvider menangani pembatalan notifikasi terlebih dahulu sebelum
+      // menghapus token ketika sesi sudah tidak valid.
+      throw AuthException(e.message, statusCode: e.statusCode);
     } catch (_) {
       throw const AuthException(
         'Tidak dapat memeriksa sesi login.',
       );
+    }
+  }
+
+  /// Menghapus token lokal setelah AuthProvider menyelesaikan cleanup lokal.
+  Future<void> clearLocalToken() async {
+    try {
+      await _api.deleteToken();
+    } catch (_) {
+      // Token cleanup tidak boleh menyebabkan aplikasi crash.
     }
   }
 
