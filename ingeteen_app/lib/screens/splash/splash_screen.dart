@@ -1,8 +1,12 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
-import '../../utils/app_colors.dart';
-import '../../utils/app_routes.dart';
-import '../../widgets/app_logo.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/notifications/notification_tap_router.dart';
+import '../../core/routes/app_routes.dart';
+import '../../providers/auth_provider.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -12,37 +16,52 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
-  Timer? _timer;
-
   @override
   void initState() {
     super.initState();
-    // Nanti: cek token tersimpan -> langsung ke home bila sudah login.
-    _timer = Timer(const Duration(seconds: 5), () {
-      if (mounted) Navigator.pushReplacementNamed(context, AppRoutes.login);
-    });
+    _initializeApp();
   }
 
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
+  Future<void> _initializeApp() async {
+    final authProvider = context.read<AuthProvider>();
+
+    try {
+      await authProvider.checkAuth();
+    } catch (error, stackTrace) {
+      debugPrint('Pemeriksaan autentikasi saat startup gagal: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
+
+    if (!mounted) {
+      FlutterNativeSplash.remove();
+      return;
+    }
+
+    final isLoggedIn = authProvider.isLoggedIn;
+
+    if (isLoggedIn) {
+      Navigator.pushReplacementNamed(context, AppRoutes.home);
+
+      // Lepas native splash setelah frame halaman tujuan siap.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        FlutterNativeSplash.remove();
+        // Router akan memuat ulang task dan memverifikasi kepemilikan user.
+        unawaited(NotificationTapRouter.processPendingTap());
+      });
+    } else {
+      NotificationTapRouter.clearPendingTap();
+      Navigator.pushReplacementNamed(context, AppRoutes.login);
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        FlutterNativeSplash.remove();
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppLogo(fontSize: 26, vertical: true),
-            SizedBox(height: 4),
-            Text('Schedule Your Task',
-                style: TextStyle(fontSize: 10, color: AppColors.textGrey)),
-          ],
-        ),
-      ),
-    );
+    // Tampilan Flutter splash sengaja dihilangkan.
+    // Selama autentikasi berjalan, native splash tetap terlihat.
+    return const SizedBox.shrink();
   }
 }
