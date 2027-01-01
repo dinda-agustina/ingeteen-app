@@ -22,14 +22,14 @@ class ReminderCoordinator extends ChangeNotifier {
     NotificationPreferencesService? preferencesService,
     ReminderPlanner planner = const ReminderPlanner(),
     this.debounceDuration = const Duration(milliseconds: 250),
-  })  : // Parameter publik dipetakan ke field privat.
-        // ignore: prefer_initializing_formals
-        _notificationService = notificationService,
-        _preferencesService =
-            preferencesService ?? NotificationPreferencesService(),
-        // Parameter planner tetap publik, field dijaga privat.
-        // ignore: prefer_initializing_formals
-        _planner = planner;
+  }) : // Parameter publik dipetakan ke field privat.
+       // ignore: prefer_initializing_formals
+       _notificationService = notificationService,
+       _preferencesService =
+           preferencesService ?? NotificationPreferencesService(),
+       // Parameter planner tetap publik, field dijaga privat.
+       // ignore: prefer_initializing_formals
+       _planner = planner;
 
   final NotificationService _notificationService;
   final NotificationPreferencesService _preferencesService;
@@ -50,6 +50,7 @@ class ReminderCoordinator extends ChangeNotifier {
   int? _latestUserId;
 
   GlobalNotificationSettings get globalSettings => _globalSettings;
+
   /// True only when both notification and exact-alarm permissions are granted.
   bool get permissionGranted =>
       _permissionGranted && _exactAlarmPermissionGranted;
@@ -88,10 +89,7 @@ class ReminderCoordinator extends ChangeNotifier {
       }
 
       final operation = _syncQueue.then<void>((_) async {
-        await _performSyncAll(
-          tasks: currentTasks,
-          userId: currentUserId,
-        );
+        await _performSyncAll(tasks: currentTasks, userId: currentUserId);
       });
 
       // Queue tetap berjalan meskipun ada satu kegagalan sinkronisasi.
@@ -133,8 +131,7 @@ class ReminderCoordinator extends ChangeNotifier {
       _activeUserId = userId;
       if (!await _ensureInitialized()) return;
 
-      _globalSettings =
-          await _preferencesService.loadGlobalSettings(userId);
+      _globalSettings = await _preferencesService.loadGlobalSettings(userId);
       _taskSettings = await _preferencesService.loadTaskSettingsForTasks(
         userId: userId,
         taskIds: tasks
@@ -145,10 +142,9 @@ class ReminderCoordinator extends ChangeNotifier {
 
       // Reminder deadline membutuhkan kedua izin Android:
       // izin menampilkan notifikasi dan izin exact alarm.
-      _permissionGranted =
-          await _notificationService.areNotificationsEnabled();
-      _exactAlarmPermissionGranted =
-          await _notificationService.canScheduleExactNotifications();
+      _permissionGranted = await _notificationService.areNotificationsEnabled();
+      _exactAlarmPermissionGranted = await _notificationService
+          .canScheduleExactNotifications();
       notifyListeners();
 
       final plans = permissionGranted
@@ -210,8 +206,8 @@ class ReminderCoordinator extends ChangeNotifier {
         );
       }
 
-      final pendingAfterSchedule =
-          await _notificationService.getPendingNotifications();
+      final pendingAfterSchedule = await _notificationService
+          .getPendingNotifications();
 
       final ingeteenPending = pendingAfterSchedule
           .where(
@@ -292,7 +288,8 @@ class ReminderCoordinator extends ChangeNotifier {
     required ReminderType type,
     required Iterable<TaskModel> tasks,
   }) async {
-    final current = _taskSettings[taskId] ??
+    final current =
+        _taskSettings[taskId] ??
         await _preferencesService.loadTaskSettings(
           userId: userId,
           taskId: taskId,
@@ -345,30 +342,29 @@ class ReminderCoordinator extends ChangeNotifier {
       if (!await _ensureInitialized()) return false;
 
       // Minta izin notifikasi hanya bila memang belum diberikan.
-      _permissionGranted =
-          await _notificationService.areNotificationsEnabled();
+      _permissionGranted = await _notificationService.areNotificationsEnabled();
 
       if (!_permissionGranted) {
         await _notificationService.requestNotificationPermission();
-        _permissionGranted =
-            await _notificationService.areNotificationsEnabled();
+        _permissionGranted = await _notificationService
+            .areNotificationsEnabled();
       }
 
       // Izin exact alarm diminta melalui halaman pengaturan Android.
       // Ini tetap dijalankan saat izin notifikasi sudah aktif, tetapi
       // exact alarm belum diizinkan.
       if (_permissionGranted) {
-        _exactAlarmPermissionGranted =
-            await _notificationService.canScheduleExactNotifications();
+        _exactAlarmPermissionGranted = await _notificationService
+            .canScheduleExactNotifications();
 
         if (!_exactAlarmPermissionGranted) {
           await _notificationService.requestExactAlarmsPermission();
-          _exactAlarmPermissionGranted =
-              await _notificationService.canScheduleExactNotifications();
+          _exactAlarmPermissionGranted = await _notificationService
+              .canScheduleExactNotifications();
         }
       } else {
-        _exactAlarmPermissionGranted =
-            await _notificationService.canScheduleExactNotifications();
+        _exactAlarmPermissionGranted = await _notificationService
+            .canScheduleExactNotifications();
       }
 
       notifyListeners();
@@ -392,10 +388,9 @@ class ReminderCoordinator extends ChangeNotifier {
     try {
       if (!await _ensureInitialized()) return false;
 
-      _permissionGranted =
-          await _notificationService.areNotificationsEnabled();
-      _exactAlarmPermissionGranted =
-          await _notificationService.canScheduleExactNotifications();
+      _permissionGranted = await _notificationService.areNotificationsEnabled();
+      _exactAlarmPermissionGranted = await _notificationService
+          .canScheduleExactNotifications();
 
       notifyListeners();
 
@@ -431,8 +426,7 @@ class ReminderCoordinator extends ChangeNotifier {
     try {
       if (!await _ensureInitialized()) return false;
 
-      _permissionGranted =
-          await _notificationService.areNotificationsEnabled();
+      _permissionGranted = await _notificationService.areNotificationsEnabled();
 
       notifyListeners();
 
@@ -478,10 +472,9 @@ class ReminderCoordinator extends ChangeNotifier {
     _globalSettings = const GlobalNotificationSettings();
     _taskSettings = const {};
     try {
-      _permissionGranted =
-          await _notificationService.areNotificationsEnabled();
-      _exactAlarmPermissionGranted =
-          await _notificationService.canScheduleExactNotifications();
+      _permissionGranted = await _notificationService.areNotificationsEnabled();
+      _exactAlarmPermissionGranted = await _notificationService
+          .canScheduleExactNotifications();
     } catch (error, stackTrace) {
       debugPrint('Gagal memperbarui status izin setelah logout: $error');
       debugPrintStack(stackTrace: stackTrace);

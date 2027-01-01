@@ -63,10 +63,7 @@ class _TrashScreenState extends State<TrashScreen> {
     });
 
     try {
-      await context.read<TaskProvider>().restoreTask(
-            taskId,
-            userId: userId,
-          );
+      await context.read<TaskProvider>().restoreTask(taskId, userId: userId);
 
       if (!mounted) return;
 
@@ -97,8 +94,7 @@ class _TrashScreenState extends State<TrashScreen> {
 
     final confirmed = await _showConfirmationDialog(
       title: 'Delete permanently?',
-      message:
-          'This task will be permanently deleted from this device and cannot be restored.',
+      message: 'This task will be permanently deleted from this device and cannot be restored.',
       confirmText: 'Delete Forever',
       confirmColor: red,
     );
@@ -110,10 +106,7 @@ class _TrashScreenState extends State<TrashScreen> {
     });
 
     try {
-      await context.read<TaskProvider>().deleteForever(
-            taskId,
-            userId: userId,
-          );
+      await context.read<TaskProvider>().deleteForever(taskId, userId: userId);
 
       if (!mounted) return;
 
@@ -163,21 +156,14 @@ class _TrashScreenState extends State<TrashScreen> {
           ),
           content: Text(
             message,
-            style: const TextStyle(
-              color: mutedText,
-              fontSize: 12,
-              height: 1.5,
-            ),
+            style: const TextStyle(color: mutedText, fontSize: 12, height: 1.5),
           ),
           actions: [
             TextButton(
               onPressed: () {
                 Navigator.pop(dialogContext, false);
               },
-              child: const Text(
-                'Cancel',
-                style: TextStyle(color: navy),
-              ),
+              child: const Text('Cancel', style: TextStyle(color: navy)),
             ),
             ElevatedButton(
               onPressed: () {
@@ -191,10 +177,7 @@ class _TrashScreenState extends State<TrashScreen> {
                   borderRadius: BorderRadius.circular(9),
                 ),
               ),
-              child: Text(
-                confirmText,
-                style: const TextStyle(fontSize: 11),
-              ),
+              child: Text(confirmText, style: const TextStyle(fontSize: 11)),
             ),
           ],
         );
@@ -268,10 +251,7 @@ class _TrashScreenState extends State<TrashScreen> {
                   ),
                   child: const Text(
                     'Done',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
@@ -284,10 +264,7 @@ class _TrashScreenState extends State<TrashScreen> {
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        behavior: SnackBarBehavior.floating,
-      ),
+      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
     );
   }
 
@@ -310,20 +287,14 @@ class _TrashScreenState extends State<TrashScreen> {
 
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(
-        builder: (_) => const ArchiveScreen(),
-      ),
+      MaterialPageRoute(builder: (_) => const ArchiveScreen()),
     );
   }
 
   void _logout() {
     context.read<AuthProvider>().logout();
 
-    Navigator.pushNamedAndRemoveUntil(
-      context,
-      AppRoutes.login,
-      (_) => false,
-    );
+    Navigator.pushNamedAndRemoveUntil(context, AppRoutes.login, (_) => false);
   }
 
   // =========================
@@ -353,11 +324,7 @@ class _TrashScreenState extends State<TrashScreen> {
         leading: Builder(
           builder: (context) {
             return IconButton(
-              icon: const Icon(
-                Icons.menu,
-                size: 21,
-                color: navy,
-              ),
+              icon: const Icon(Icons.menu, size: 21, color: navy),
               onPressed: () {
                 Scaffold.of(context).openDrawer();
               },
@@ -382,22 +349,15 @@ class _TrashScreenState extends State<TrashScreen> {
             children: [
               const Text(
                 'Deleted tasks are stored here until you restore or permanently delete them.',
-                style: TextStyle(
-                  color: mutedText,
-                  fontSize: 10,
-                  height: 1.5,
-                ),
+                style: TextStyle(color: mutedText, fontSize: 10, height: 1.5),
               ),
               const SizedBox(height: 16),
               Expanded(
                 child: user == null
                     ? _buildEmptyState()
                     : trashItems.isEmpty
-                        ? _buildEmptyState()
-                        : _buildTaskList(
-                            trashItems,
-                            user.id,
-                          ),
+                    ? _buildEmptyState()
+                    : _buildTaskList(trashItems, user.id),
               ),
             ],
           ),
@@ -410,22 +370,14 @@ class _TrashScreenState extends State<TrashScreen> {
   // TASK LIST
   // =========================
 
-  Widget _buildTaskList(
-    List<TrashedTask> items,
-    int userId,
-  ) {
+  Widget _buildTaskList(List<TrashedTask> items, int userId) {
     return ListView(
       padding: EdgeInsets.zero,
       children: [
-        ...items.map(
-          (item) => _buildTrashCard(item, userId),
-        ),
+        ...items.map((item) => _buildTrashCard(item, userId)),
         const SizedBox(height: 4),
         Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 11,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
           decoration: BoxDecoration(
             color: const Color(0xFFFBEBDD),
             borderRadius: BorderRadius.circular(10),
@@ -433,20 +385,12 @@ class _TrashScreenState extends State<TrashScreen> {
           child: const Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                Icons.warning_amber_rounded,
-                color: red,
-                size: 16,
-              ),
+              Icon(Icons.warning_amber_rounded, color: red, size: 16),
               SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Permanently deleted items cannot be restored.',
-                  style: TextStyle(
-                    color: red,
-                    fontSize: 10,
-                    height: 1.4,
-                  ),
+                  style: TextStyle(color: red, fontSize: 10, height: 1.4),
                 ),
               ),
             ],
@@ -460,10 +404,7 @@ class _TrashScreenState extends State<TrashScreen> {
   // TRASH CARD
   // =========================
 
-  Widget _buildTrashCard(
-    TrashedTask item,
-    int userId,
-  ) {
+  Widget _buildTrashCard(TrashedTask item, int userId) {
     final task = item.task;
     final deletedAt = item.deletedAt;
 
@@ -483,10 +424,7 @@ class _TrashScreenState extends State<TrashScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(13),
-        border: Border.all(
-          color: cardBorder,
-          width: 0.8,
-        ),
+        border: Border.all(color: cardBorder, width: 0.8),
         boxShadow: [
           BoxShadow(
             color: navy.withValues(alpha: 0.035),
@@ -501,10 +439,7 @@ class _TrashScreenState extends State<TrashScreen> {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 4,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: const Color(0xFFE5EEFF),
                   borderRadius: BorderRadius.circular(20),
@@ -554,19 +489,12 @@ class _TrashScreenState extends State<TrashScreen> {
           const SizedBox(height: 9),
           Row(
             children: [
-              const Icon(
-                Icons.delete_outline,
-                size: 11,
-                color: mutedText,
-              ),
+              const Icon(Icons.delete_outline, size: 11, color: mutedText),
               const SizedBox(width: 5),
               Expanded(
                 child: Text(
                   'Deleted ${dateFormat.format(deletedAt)}',
-                  style: const TextStyle(
-                    color: mutedText,
-                    fontSize: 9,
-                  ),
+                  style: const TextStyle(color: mutedText, fontSize: 9),
                 ),
               ),
             ],
@@ -589,10 +517,7 @@ class _TrashScreenState extends State<TrashScreen> {
                   ),
                   child: const Text(
                     'Restore',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
@@ -612,10 +537,7 @@ class _TrashScreenState extends State<TrashScreen> {
                   ),
                   child: const Text(
                     'Delete Forever',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
@@ -650,17 +572,10 @@ class _TrashScreenState extends State<TrashScreen> {
                 height: 42,
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  border: Border.all(
-                    color: navy,
-                    width: 1,
-                  ),
+                  border: Border.all(color: navy, width: 1),
                   borderRadius: BorderRadius.circular(11),
                 ),
-                child: const Icon(
-                  Icons.delete_outline,
-                  color: navy,
-                  size: 22,
-                ),
+                child: const Icon(Icons.delete_outline, color: navy, size: 22),
               ),
             ),
             const SizedBox(height: 14),
@@ -676,10 +591,7 @@ class _TrashScreenState extends State<TrashScreen> {
             const Text(
               'Deleted tasks will appear here.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: mutedText,
-                fontSize: 10,
-              ),
+              style: TextStyle(color: mutedText, fontSize: 10),
             ),
           ],
         ),
@@ -791,10 +703,7 @@ class _TrashScreenState extends State<TrashScreen> {
                           const SizedBox(height: 3),
                           const Text(
                             'Profile Settings',
-                            style: TextStyle(
-                              color: orange,
-                              fontSize: 9,
-                            ),
+                            style: TextStyle(color: orange, fontSize: 9),
                           ),
                         ],
                       ),
@@ -802,11 +711,7 @@ class _TrashScreenState extends State<TrashScreen> {
                     IconButton(
                       tooltip: 'Log out',
                       onPressed: _logout,
-                      icon: const Icon(
-                        Icons.logout,
-                        color: navy,
-                        size: 20,
-                      ),
+                      icon: const Icon(Icons.logout, color: navy, size: 20),
                     ),
                   ],
                 ),
@@ -827,26 +732,18 @@ class _TrashScreenState extends State<TrashScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 4),
       decoration: BoxDecoration(
-        color: selected
-            ? const Color(0xFFFFE8B0)
-            : Colors.transparent,
+        color: selected ? const Color(0xFFFFE8B0) : Colors.transparent,
         borderRadius: BorderRadius.circular(10),
       ),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-        leading: Icon(
-          icon,
-          color: navy,
-          size: 20,
-        ),
+        leading: Icon(icon, color: navy, size: 20),
         title: Text(
           title,
           style: TextStyle(
             color: navy,
             fontSize: 13,
-            fontWeight: selected
-                ? FontWeight.bold
-                : FontWeight.normal,
+            fontWeight: selected ? FontWeight.bold : FontWeight.normal,
           ),
         ),
         onTap: onTap,

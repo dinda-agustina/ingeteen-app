@@ -63,10 +63,7 @@ class AuthService {
       await _api.saveToken(data['token']);
 
       try {
-        await _api.post(
-          ApiConfig.logout,
-          withToken: true,
-        );
+        await _api.post(ApiConfig.logout, withToken: true);
       } finally {
         await _api.deleteToken();
       }
@@ -84,10 +81,7 @@ class AuthService {
   // MEMERIKSA USER YANG SEDANG LOGIN
   Future<UserModel> getCurrentUser() async {
     try {
-      final response = await _api.get(
-        ApiConfig.user,
-        withToken: true,
-      );
+      final response = await _api.get(ApiConfig.user, withToken: true);
 
       return UserModel.fromJson(response['data']);
     } on ApiException catch (e) {
@@ -95,9 +89,7 @@ class AuthService {
       // menghapus token ketika sesi sudah tidak valid.
       throw AuthException(e.message, statusCode: e.statusCode);
     } catch (_) {
-      throw const AuthException(
-        'Tidak dapat memeriksa sesi login.',
-      );
+      throw const AuthException('Tidak dapat memeriksa sesi login.');
     }
   }
 
@@ -113,10 +105,7 @@ class AuthService {
   // LOGOUT
   Future<void> logout() async {
     try {
-      await _api.post(
-        ApiConfig.logout,
-        withToken: true,
-      );
+      await _api.post(ApiConfig.logout, withToken: true);
     } catch (_) {
       // Token lokal tetap dihapus jika request gagal.
     } finally {

@@ -216,8 +216,7 @@ class _HomeScreenState extends State<HomeScreen> {
       }
 
       return task.deadline.difference(now) < const Duration(hours: 24);
-    }).toList()
-      ..sort((a, b) => a.deadline.compareTo(b.deadline));
+    }).toList()..sort((a, b) => a.deadline.compareTo(b.deadline));
 
     return candidates.isEmpty ? null : candidates.first;
   }
@@ -261,10 +260,7 @@ class _HomeScreenState extends State<HomeScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(13),
-        border: Border.all(
-          color: orange.withValues(alpha: 0.75),
-          width: 1.1,
-        ),
+        border: Border.all(color: orange.withValues(alpha: 0.75), width: 1.1),
         boxShadow: [
           BoxShadow(
             color: navy.withValues(alpha: 0.035),
@@ -473,13 +469,28 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final segments = <Widget>[];
     if (urgent > 0) {
-      segments.add(Expanded(flex: urgent, child: Container(color: urgentColor)));
+      segments.add(
+        Expanded(
+          flex: urgent,
+          child: Container(color: urgentColor),
+        ),
+      );
     }
     if (dueSoon > 0) {
-      segments.add(Expanded(flex: dueSoon, child: Container(color: dueSoonColor)));
+      segments.add(
+        Expanded(
+          flex: dueSoon,
+          child: Container(color: dueSoonColor),
+        ),
+      );
     }
     if (onTrack > 0) {
-      segments.add(Expanded(flex: onTrack, child: Container(color: onTrackColor)));
+      segments.add(
+        Expanded(
+          flex: onTrack,
+          child: Container(color: onTrackColor),
+        ),
+      );
     }
 
     return Container(
@@ -591,9 +602,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }).toList();
 
     final now = DateTime.now();
-    final pendingTasks = allTasks
-        .where((task) => !task.isCompleted)
-        .toList();
+    final pendingTasks = allTasks.where((task) => !task.isCompleted).toList();
     final overdueTasks = pendingTasks
         .where((task) => task.deadline.isBefore(now))
         .toList();
@@ -602,8 +611,7 @@ class _HomeScreenState extends State<HomeScreen> {
     // Weekly Workload menghitung deadline mendatang sampai 7 hari ke depan.
     final weeklyEnd = now.add(const Duration(days: 7));
     final weeklyTasks = pendingTasks.where((task) {
-      return task.deadline.isAfter(now) &&
-          !task.deadline.isAfter(weeklyEnd);
+      return task.deadline.isAfter(now) && !task.deadline.isAfter(weeklyEnd);
     }).toList();
 
     final urgentCount = weeklyTasks.where((task) {
@@ -623,17 +631,21 @@ class _HomeScreenState extends State<HomeScreen> {
     // Filter Urgent tetap tersedia, tetapi tidak memasukkan Overdue.
     final tabTasks = _showUrgentOnly
         ? baseTabTasks
-            .where((task) =>
-                !task.deadline.isBefore(now) &&
-                task.deadlineLevel == DeadlineLevel.urgent)
-            .toList()
+              .where(
+                (task) =>
+                    !task.deadline.isBefore(now) &&
+                    task.deadlineLevel == DeadlineLevel.urgent,
+              )
+              .toList()
         : baseTabTasks;
 
     // Hanya Pending yang diurutkan. Completed mempertahankan urutan lama.
     if (selectedTab == 0) {
       tabTasks.sort((a, b) {
-        final priorityComparison =
-            _pendingPriority(a, now).compareTo(_pendingPriority(b, now));
+        final priorityComparison = _pendingPriority(
+          a,
+          now,
+        ).compareTo(_pendingPriority(b, now));
         if (priorityComparison != 0) return priorityComparison;
         return a.deadline.compareTo(b.deadline);
       });
@@ -854,53 +866,50 @@ class _HomeScreenState extends State<HomeScreen> {
               // TASK LIST
               Expanded(
                 child: taskProvider.isLoading
-                    ? const Center(
-                        child: CircularProgressIndicator(),
-                      )
+                    ? const Center(child: CircularProgressIndicator())
                     : taskProvider.errorMessage != null
-                        ? Center(
-                            child: Text(taskProvider.errorMessage!),
-                          )
-                        : filteredTasks.isNotEmpty
-                            ? ListView.builder(
-                                padding: EdgeInsets.zero,
-                                itemCount: filteredTasks.length,
-                                itemBuilder: (context, index) {
-                                  final task = filteredTasks[index];
+                    ? Center(child: Text(taskProvider.errorMessage!))
+                    : filteredTasks.isNotEmpty
+                    ? ListView.builder(
+                        padding: EdgeInsets.zero,
+                        itemCount: filteredTasks.length,
+                        itemBuilder: (context, index) {
+                          final task = filteredTasks[index];
 
-                                  return TaskCard(
-                                    task: task,
-                                    labelName: task.labelName?.trim() ?? '',
-                                    labelColor: labelColorsById[task.labelId] ??
-                                        const Color(0xFFE3DDD0),
-                                    onChanged: () {
-                                      context
-                                          .read<TaskProvider>()
-                                          .toggleTaskStatus(task.id);
-                                    },
-                                    onTap: () {
-                                      _openTaskDetail(task);
-                                    },
-                                  );
-                                },
-                              )
-                            : _buildEmptyState(
-                                icon: _getEmptyIcon(
-                                  searchQuery: searchQuery,
-                                  selectedTab: selectedTab,
-                                  allTasks: allTasks,
-                                ),
-                                title: _getEmptyTitle(
-                                  searchQuery: searchQuery,
-                                  selectedTab: selectedTab,
-                                  allTasks: allTasks,
-                                ),
-                                message: _getEmptyMessage(
-                                  searchQuery: searchQuery,
-                                  selectedTab: selectedTab,
-                                  allTasks: allTasks,
-                                ),
-                              ),
+                          return TaskCard(
+                            task: task,
+                            labelName: task.labelName?.trim() ?? '',
+                            labelColor:
+                                labelColorsById[task.labelId] ??
+                                const Color(0xFFE3DDD0),
+                            onChanged: () {
+                              context.read<TaskProvider>().toggleTaskStatus(
+                                task.id,
+                              );
+                            },
+                            onTap: () {
+                              _openTaskDetail(task);
+                            },
+                          );
+                        },
+                      )
+                    : _buildEmptyState(
+                        icon: _getEmptyIcon(
+                          searchQuery: searchQuery,
+                          selectedTab: selectedTab,
+                          allTasks: allTasks,
+                        ),
+                        title: _getEmptyTitle(
+                          searchQuery: searchQuery,
+                          selectedTab: selectedTab,
+                          allTasks: allTasks,
+                        ),
+                        message: _getEmptyMessage(
+                          searchQuery: searchQuery,
+                          selectedTab: selectedTab,
+                          allTasks: allTasks,
+                        ),
+                      ),
               ),
             ],
           ),
@@ -1089,7 +1098,8 @@ class _HomeScreenState extends State<HomeScreen> {
               fontWeight: selected ? FontWeight.bold : FontWeight.normal,
             ),
           ),
-          onTap: onTap ??
+          onTap:
+              onTap ??
               () {
                 Navigator.pop(context);
 
@@ -1138,10 +1148,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     'Urgent',
                     selected: _showUrgentOnly,
                   ),
-                  menuItem(
-                    Icons.label_outline,
-                    'Labels',
-                  ),
+                  menuItem(Icons.label_outline, 'Labels'),
                   menuItem(
                     Icons.archive_outlined,
                     'Archive',
@@ -1259,11 +1266,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           (route) => false,
                         );
                       },
-                      icon: const Icon(
-                        Icons.logout,
-                        color: navy,
-                        size: 20,
-                      ),
+                      icon: const Icon(Icons.logout, color: navy, size: 20),
                     ),
                   ],
                 ),

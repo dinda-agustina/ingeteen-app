@@ -80,10 +80,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         children: [
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(
-              horizontal: 20,
-              vertical: 24,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
@@ -153,10 +150,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: InkWell(
               borderRadius: BorderRadius.circular(14),
               onTap: () {
-                Navigator.pushNamed(
-                  context,
-                  AppRoutes.notificationSettings,
-                );
+                Navigator.pushNamed(context, AppRoutes.notificationSettings);
               },
               child: Padding(
                 padding: const EdgeInsets.symmetric(
@@ -180,10 +174,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           SizedBox(height: 5),
                           Text(
                             'Manage Notifications',
-                            style: TextStyle(
-                              color: mutedText,
-                              fontSize: 9,
-                            ),
+                            style: TextStyle(color: mutedText, fontSize: 9),
                           ),
                         ],
                       ),

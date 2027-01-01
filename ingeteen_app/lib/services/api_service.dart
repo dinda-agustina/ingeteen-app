@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
-
 class ApiException implements Exception {
   final String message;
   final int? statusCode;
@@ -18,11 +17,9 @@ class ApiService {
   final http.Client _client;
   final FlutterSecureStorage _storage;
 
-  ApiService({
-    http.Client? client,
-    FlutterSecureStorage? storage,
-  })  : _client = client ?? http.Client(),
-        _storage = storage ?? const FlutterSecureStorage();
+  ApiService({http.Client? client, FlutterSecureStorage? storage})
+    : _client = client ?? http.Client(),
+      _storage = storage ?? const FlutterSecureStorage();
 
   // Header umum untuk request API
   Future<Map<String, String>> _headers({bool withToken = false}) async {
@@ -42,8 +39,6 @@ class ApiService {
     return headers;
   }
 
-  
-
   // Mengambil token yang tersimpan
   Future<String?> getToken() async {
     return await _storage.read(key: 'auth_token');
@@ -60,10 +55,7 @@ class ApiService {
   }
 
   // GET request
-  Future<dynamic> get(
-    String endpoint, {
-    bool withToken = false,
-  }) async {
+  Future<dynamic> get(String endpoint, {bool withToken = false}) async {
     final response = await _client.get(
       Uri.parse(endpoint),
       headers: await _headers(withToken: withToken),
@@ -103,10 +95,7 @@ class ApiService {
   }
 
   // DELETE request
-  Future<dynamic> delete(
-    String endpoint, {
-    bool withToken = false,
-  }) async {
+  Future<dynamic> delete(String endpoint, {bool withToken = false}) async {
     final response = await _client.delete(
       Uri.parse(endpoint),
       headers: await _headers(withToken: withToken),
@@ -149,9 +138,6 @@ class ApiService {
       }
     }
 
-    throw ApiException(
-      message,
-      statusCode: response.statusCode,
-    );
+    throw ApiException(message, statusCode: response.statusCode);
   }
 }

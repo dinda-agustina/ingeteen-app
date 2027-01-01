@@ -24,14 +24,14 @@ class AppRoutes {
   static const profile = '/profile';
 
   static Map<String, WidgetBuilder> get routes => {
-        splash: (_) => const SplashScreen(),
-        login: (_) => const LoginScreen(),
-        register: (_) => const RegisterScreen(),
-        home: (_) => const HomeScreen(),
-        label: (_) => const LabelScreen(),
-        trash: (_) => const TrashScreen(),
-        archive: (_) => const ArchiveScreen(),
-        notificationSettings: (_) => const NotificationSettingsScreen(),
-        profile: (_) => const ProfileScreen(),
-      };
+    splash: (_) => const SplashScreen(),
+    login: (_) => const LoginScreen(),
+    register: (_) => const RegisterScreen(),
+    home: (_) => const HomeScreen(),
+    label: (_) => const LabelScreen(),
+    trash: (_) => const TrashScreen(),
+    archive: (_) => const ArchiveScreen(),
+    notificationSettings: (_) => const NotificationSettingsScreen(),
+    profile: (_) => const ProfileScreen(),
+  };
 }

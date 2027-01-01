@@ -8,13 +8,11 @@ class AuthProvider extends ChangeNotifier {
   final AuthService _service;
   final ReminderCoordinator? _reminderCoordinator;
 
-  AuthProvider({
-    AuthService? service,
-    ReminderCoordinator? reminderCoordinator,
-  })  : _service = service ?? AuthService(),
-        // Parameter publik dipetakan ke field privat.
-        // ignore: prefer_initializing_formals
-        _reminderCoordinator = reminderCoordinator;
+  AuthProvider({AuthService? service, ReminderCoordinator? reminderCoordinator})
+    : _service = service ?? AuthService(),
+      // Parameter publik dipetakan ke field privat.
+      // ignore: prefer_initializing_formals
+      _reminderCoordinator = reminderCoordinator;
 
   UserModel? _user;
   bool _isLoading = false;

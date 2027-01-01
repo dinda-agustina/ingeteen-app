@@ -15,7 +15,7 @@ class LabelProvider extends ChangeNotifier {
   int _requestVersion = 0;
 
   LabelProvider({LabelService? labelService})
-      : _labelService = labelService ?? LabelService();
+    : _labelService = labelService ?? LabelService();
 
   // Status loading.
   bool get isLoading => _isLoading;
@@ -25,9 +25,7 @@ class LabelProvider extends ChangeNotifier {
 
   // Mengambil label milik user.
   List<LabelModel> getLabelsForUser(int userId) {
-    return _labels
-        .where((label) => label.userId == userId)
-        .toList();
+    return _labels.where((label) => label.userId == userId).toList();
   }
 
   // READ: Mengambil label dari API.
@@ -76,8 +74,7 @@ class LabelProvider extends ChangeNotifier {
     final alreadyExists = _labels.any(
       (label) =>
           label.userId == userId &&
-          label.namaLabel.toLowerCase() ==
-              trimmedName.toLowerCase(),
+          label.namaLabel.toLowerCase() == trimmedName.toLowerCase(),
     );
 
     if (alreadyExists) return false;
@@ -119,8 +116,7 @@ class LabelProvider extends ChangeNotifier {
       (label) =>
           label.userId == userId &&
           label.id != labelId &&
-          label.namaLabel.toLowerCase() ==
-              trimmedName.toLowerCase(),
+          label.namaLabel.toLowerCase() == trimmedName.toLowerCase(),
     );
 
     if (alreadyExists) return false;
@@ -148,10 +144,7 @@ class LabelProvider extends ChangeNotifier {
   }
 
   // DELETE: Menghapus label melalui API.
-  Future<bool> deleteLabel({
-    required int userId,
-    required int labelId,
-  }) async {
+  Future<bool> deleteLabel({required int userId, required int labelId}) async {
     final index = _labels.indexWhere(
       (label) => label.id == labelId && label.userId == userId,
     );

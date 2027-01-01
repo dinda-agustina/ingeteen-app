@@ -29,8 +29,8 @@ Future<void> main() async {
       debugPrint('NotificationService belum berhasil diinisialisasi.');
     }
 
-    final launchInfo =
-        await notificationService.getNotificationAppLaunchDetails();
+    final launchInfo = await notificationService
+        .getNotificationAppLaunchDetails();
     NotificationTapRouter.captureColdStartLaunch(launchInfo);
   } catch (error, stackTrace) {
     // Kegagalan notifikasi tidak boleh menghentikan startup aplikasi.
@@ -44,10 +44,7 @@ Future<void> main() async {
 class IngeTeenApp extends StatelessWidget {
   final NotificationService? notificationService;
 
-  const IngeTeenApp({
-    super.key,
-    this.notificationService,
-  });
+  const IngeTeenApp({super.key, this.notificationService});
 
   @override
   Widget build(BuildContext context) {
@@ -71,9 +68,7 @@ class IngeTeenApp extends StatelessWidget {
             reminderCoordinator: context.read<ReminderCoordinator>(),
           ),
         ),
-        ChangeNotifierProvider<LabelProvider>(
-          create: (_) => LabelProvider(),
-        ),
+        ChangeNotifierProvider<LabelProvider>(create: (_) => LabelProvider()),
       ],
       child: MaterialApp(
         navigatorKey: NotificationTapRouter.navigatorKey,

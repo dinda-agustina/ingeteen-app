@@ -40,10 +40,7 @@ void main() {
     });
 
     test('override task tersimpan khusus untuk akun pemilik', () async {
-      const settings = TaskReminderSettings(
-        d3Enabled: true,
-        d1Enabled: false,
-      );
+      const settings = TaskReminderSettings(d3Enabled: true, d1Enabled: false);
 
       await preferencesService.saveTaskSettings(
         userId: 10,
@@ -73,10 +70,7 @@ void main() {
         settings: const TaskReminderSettings(d3Enabled: false),
       );
 
-      await preferencesService.removeTaskSettings(
-        userId: 10,
-        taskId: 123,
-      );
+      await preferencesService.removeTaskSettings(userId: 10, taskId: 123);
 
       final restored = await preferencesService.loadTaskSettings(
         userId: 10,

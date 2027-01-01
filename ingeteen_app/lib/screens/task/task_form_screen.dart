@@ -87,11 +87,16 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   // Select deadline date.
   Future<void> _selectDate() async {
     final now = DateTime.now();
+    final today = DateUtils.dateOnly(now);
+
+    final currentDeadline = _deadline == null
+        ? today
+        : DateUtils.dateOnly(_deadline!);
 
     final selectedDate = await showDatePicker(
       context: context,
-      initialDate: _deadline ?? now,
-      firstDate: DateTime(now.year - 1),
+      initialDate: currentDeadline.isBefore(today) ? today : currentDeadline,
+      firstDate: today,
       lastDate: DateTime(now.year + 5),
       helpText: 'Select deadline date',
       builder: (context, child) {
@@ -653,6 +658,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       );
     }
   }
+
   // Save task.
   Future<void> _saveTask() async {
     if (_isSaving) return;
@@ -667,7 +673,17 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       );
       return;
     }
+    final today = DateUtils.dateOnly(DateTime.now());
+    final deadlineDate = DateUtils.dateOnly(_deadline!);
 
+    if (deadlineDate.isBefore(today)) {
+      await _showMessageDialog(
+        title: 'Invalid deadline',
+        message: 'Deadline cannot be earlier than today.',
+        icon: Icons.calendar_today_outlined,
+      );
+      return;
+    }
     setState(() {
       _isSaving = true;
     });

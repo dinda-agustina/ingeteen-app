@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -57,18 +56,14 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted) return;
 
     if (ok) {
-      Navigator.pushNamedAndRemoveUntil(
-        context,
-        AppRoutes.home,
-        (_) => false,
-      );
+      Navigator.pushNamedAndRemoveUntil(context, AppRoutes.home, (_) => false);
     } else {
       await showAppResultDialog(
         context,
         isSuccess: false,
         title: 'Login Failed',
-        message: auth.error ??
-            'Incorrect username or password. Please try again.',
+        message:
+            auth.error ?? 'Incorrect username or password. Please try again.',
         buttonText: 'Try Again',
       );
     }

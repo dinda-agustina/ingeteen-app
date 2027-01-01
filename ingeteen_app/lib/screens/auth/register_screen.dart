@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -72,8 +71,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         context,
         isSuccess: true,
         title: 'Registration Successful',
-        message:
-            'Your account has been created successfully. Please log in using your new account.',
+        message: 'Your account has been created successfully. Please log in using your new account.',
         buttonText: 'Done',
       );
 
@@ -85,7 +83,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
         context,
         isSuccess: false,
         title: 'Registration Failed',
-        message: auth.error ??
+        message:
+            auth.error ??
             'Your account could not be created. Please try again.',
         buttonText: 'Try Again',
       );

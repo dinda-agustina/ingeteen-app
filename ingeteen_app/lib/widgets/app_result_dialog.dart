@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 Future<void> showAppResultDialog(
@@ -41,9 +40,7 @@ Future<void> showAppResultDialog(
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  isSuccess
-                      ? Icons.check_rounded
-                      : Icons.close_rounded,
+                  isSuccess ? Icons.check_rounded : Icons.close_rounded,
                   color: iconColor,
                   size: 27,
                 ),
@@ -91,8 +88,7 @@ Future<void> showAppResultDialog(
                     ),
                   ),
                   child: Text(
-                    buttonText ??
-                        (isSuccess ? 'Done' : 'Coba Lagi'),
+                    buttonText ?? (isSuccess ? 'Done' : 'Coba Lagi'),
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,

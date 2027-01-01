@@ -1,6 +1,5 @@
-
 class ApiConfig {
-  static const String baseUrl = 'http://24.0.3.206:8000/api';
+  static const String baseUrl = 'https://sentence-feeding-bill-out.trycloudflare.com/api';
 
   static const String login = '$baseUrl/login';
   static const String register = '$baseUrl/register';

@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 
 import '../models/task_model.dart';
@@ -10,10 +9,7 @@ class TrashedTask {
   final TaskModel task;
   final DateTime deletedAt;
 
-  const TrashedTask({
-    required this.task,
-    required this.deletedAt,
-  });
+  const TrashedTask({required this.task, required this.deletedAt});
 }
 
 // Data tugas yang ditampilkan di Archive.
@@ -21,10 +17,7 @@ class ArchivedTask {
   final TaskModel task;
   final DateTime archivedAt;
 
-  const ArchivedTask({
-    required this.task,
-    required this.archivedAt,
-  });
+  const ArchivedTask({required this.task, required this.archivedAt});
 }
 
 class TaskProvider extends ChangeNotifier {
@@ -34,17 +27,14 @@ class TaskProvider extends ChangeNotifier {
   TaskProvider({
     TaskService? taskService,
     ReminderCoordinator? reminderCoordinator,
-  })  : _taskService = taskService ?? TaskService(),
-        // Parameter publik dipetakan ke field privat.
-        // ignore: prefer_initializing_formals
-        _reminderCoordinator = reminderCoordinator;
+  }) : _taskService = taskService ?? TaskService(),
+       // Parameter publik dipetakan ke field privat.
+       // ignore: prefer_initializing_formals
+       _reminderCoordinator = reminderCoordinator;
 
   Future<void> _syncReminders(int userId) async {
     try {
-      await _reminderCoordinator?.syncAll(
-        tasks: _tasks,
-        userId: userId,
-      );
+      await _reminderCoordinator?.syncAll(tasks: _tasks, userId: userId);
     } catch (error, stackTrace) {
       // Kegagalan reminder tidak boleh menggagalkan operasi task.
       debugPrint('TaskProvider gagal menyinkronkan reminder: $error');
@@ -134,21 +124,20 @@ class TaskProvider extends ChangeNotifier {
     try {
       final result = await _taskService.getArchivedTasks();
 
-      final items = result
-          .where((task) =>
-              task.userId == userId &&
-              task.archivedAt != null &&
-              task.deletedAt == null)
-          .map(
-            (task) => ArchivedTask(
-              task: task,
-              archivedAt: task.archivedAt!,
-            ),
-          )
-          .toList()
-        ..sort(
-          (a, b) => b.archivedAt.compareTo(a.archivedAt),
-        );
+      final items =
+          result
+              .where(
+                (task) =>
+                    task.userId == userId &&
+                    task.archivedAt != null &&
+                    task.deletedAt == null,
+              )
+              .map(
+                (task) =>
+                    ArchivedTask(task: task, archivedAt: task.archivedAt!),
+              )
+              .toList()
+            ..sort((a, b) => b.archivedAt.compareTo(a.archivedAt));
 
       _archiveItems[userId] = items;
 
@@ -168,20 +157,14 @@ class TaskProvider extends ChangeNotifier {
     try {
       final result = await _taskService.getTrashedTasks();
 
-      final items = result
-          .where((task) =>
-              task.userId == userId &&
-              task.deletedAt != null)
-          .map(
-            (task) => TrashedTask(
-              task: task,
-              deletedAt: task.deletedAt!,
-            ),
-          )
-          .toList()
-        ..sort(
-          (a, b) => b.deletedAt.compareTo(a.deletedAt),
-        );
+      final items =
+          result
+              .where((task) => task.userId == userId && task.deletedAt != null)
+              .map(
+                (task) => TrashedTask(task: task, deletedAt: task.deletedAt!),
+              )
+              .toList()
+            ..sort((a, b) => b.deletedAt.compareTo(a.deletedAt));
 
       _trashItems[userId] = items;
 
@@ -259,9 +242,7 @@ class TaskProvider extends ChangeNotifier {
       );
 
       final index = _tasks.indexWhere(
-        (task) =>
-            task.id == id &&
-            task.userId == existingTask.userId,
+        (task) => task.id == id && task.userId == existingTask.userId,
       );
 
       if (index != -1) {
@@ -291,13 +272,10 @@ class TaskProvider extends ChangeNotifier {
       await _taskService.deleteTask(id);
 
       // API delete sukses: keluarkan task dari daftar aktif segera, lalu sync.
-      _tasks.removeWhere(
-        (task) => task.id == id && task.userId == ownerId,
-      );
+      _tasks.removeWhere((task) => task.id == id && task.userId == ownerId);
       notifyListeners();
       await _syncReminders(ownerId);
       await loadTrash(ownerId);
-
     } catch (e) {
       _errorMessage = e.toString();
       rethrow;
@@ -320,13 +298,10 @@ class TaskProvider extends ChangeNotifier {
       await _taskService.archiveTask(id);
 
       // Task tidak lagi aktif dan tidak boleh memiliki reminder.
-      _tasks.removeWhere(
-        (task) => task.id == id && task.userId == ownerId,
-      );
+      _tasks.removeWhere((task) => task.id == id && task.userId == ownerId);
       notifyListeners();
       await _syncReminders(ownerId);
       await loadArchive(ownerId);
-
     } catch (e) {
       _errorMessage = e.toString();
       rethrow;
@@ -337,10 +312,7 @@ class TaskProvider extends ChangeNotifier {
   // UNARCHIVE TASK
   // =========================
 
-  Future<void> unarchiveTask(
-    int id, {
-    required int userId,
-  }) async {
+  Future<void> unarchiveTask(int id, {required int userId}) async {
     try {
       // Hapus archived_at melalui Laravel API.
       final restoredTask = await _taskService.unarchiveTask(id);
@@ -348,16 +320,13 @@ class TaskProvider extends ChangeNotifier {
       if (restoredTask.userId == userId &&
           restoredTask.archivedAt == null &&
           restoredTask.deletedAt == null) {
-        _tasks.removeWhere(
-          (task) => task.id == id && task.userId == userId,
-        );
+        _tasks.removeWhere((task) => task.id == id && task.userId == userId);
         _tasks.add(restoredTask);
         notifyListeners();
       }
 
       await _syncReminders(userId);
       await loadArchive(userId);
-
     } catch (e) {
       _errorMessage = e.toString();
       rethrow;
@@ -368,10 +337,7 @@ class TaskProvider extends ChangeNotifier {
   // MOVE ARCHIVED TASK TO TRASH
   // =========================
 
-  Future<void> deleteArchivedTask(
-    int id, {
-    required int userId,
-  }) async {
+  Future<void> deleteArchivedTask(int id, {required int userId}) async {
     try {
       // Soft delete juga berlaku untuk tugas yang diarsipkan.
       await _taskService.deleteTask(id);
@@ -380,7 +346,6 @@ class TaskProvider extends ChangeNotifier {
       await _syncReminders(userId);
       await loadArchive(userId);
       await loadTrash(userId);
-
     } catch (e) {
       _errorMessage = e.toString();
       rethrow;
@@ -391,10 +356,7 @@ class TaskProvider extends ChangeNotifier {
   // RESTORE TASK FROM TRASH
   // =========================
 
-  Future<void> restoreTask(
-    int id, {
-    required int userId,
-  }) async {
+  Future<void> restoreTask(int id, {required int userId}) async {
     try {
       // Restore deleted_at melalui Laravel API.
       final restoredTask = await _taskService.restoreTask(id);
@@ -404,9 +366,7 @@ class TaskProvider extends ChangeNotifier {
       if (restoredTask.userId == userId &&
           restoredTask.archivedAt == null &&
           restoredTask.deletedAt == null) {
-        _tasks.removeWhere(
-          (task) => task.id == id && task.userId == userId,
-        );
+        _tasks.removeWhere((task) => task.id == id && task.userId == userId);
         _tasks.add(restoredTask);
         notifyListeners();
       }
@@ -414,7 +374,6 @@ class TaskProvider extends ChangeNotifier {
       await _syncReminders(userId);
       await loadArchive(userId);
       await loadTrash(userId);
-
     } catch (e) {
       _errorMessage = e.toString();
       rethrow;
@@ -425,10 +384,7 @@ class TaskProvider extends ChangeNotifier {
   // DELETE FOREVER
   // =========================
 
-  Future<void> deleteForever(
-    int id, {
-    required int userId,
-  }) async {
+  Future<void> deleteForever(int id, {required int userId}) async {
     try {
       // Hapus permanen melalui endpoint /force.
       await _taskService.deleteTaskForever(id);
@@ -442,7 +398,6 @@ class TaskProvider extends ChangeNotifier {
       // Perbarui daftar Trash dan sinkronkan kembali task aktif.
       await loadTrash(userId);
       await _syncReminders(userId);
-
     } catch (e) {
       _errorMessage = e.toString();
       rethrow;
@@ -453,10 +408,7 @@ class TaskProvider extends ChangeNotifier {
   // TOGGLE TASK STATUS
   // =========================
 
-  Future<void> toggleTaskStatus(
-    int id, {
-    int? userId,
-  }) async {
+  Future<void> toggleTaskStatus(int id, {int? userId}) async {
     final existingTask = getTaskById(id, userId: userId);
 
     if (existingTask == null) return;
@@ -468,9 +420,7 @@ class TaskProvider extends ChangeNotifier {
       );
 
       final index = _tasks.indexWhere(
-        (task) =>
-            task.id == id &&
-            task.userId == existingTask.userId,
+        (task) => task.id == id && task.userId == existingTask.userId,
       );
 
       if (index != -1) {
@@ -488,15 +438,10 @@ class TaskProvider extends ChangeNotifier {
   // GET TASK BY ID
   // =========================
 
-  TaskModel? getTaskById(
-    int id, {
-    int? userId,
-  }) {
+  TaskModel? getTaskById(int id, {int? userId}) {
     try {
       return _tasks.firstWhere(
-        (task) =>
-            task.id == id &&
-            (userId == null || task.userId == userId),
+        (task) => task.id == id && (userId == null || task.userId == userId),
       );
     } catch (_) {
       return null;
@@ -518,9 +463,7 @@ class TaskProvider extends ChangeNotifier {
       final task = _tasks[i];
 
       if (task.userId == userId && task.labelId == labelId) {
-        _tasks[i] = task.copyWith(
-          labelName: labelName,
-        );
+        _tasks[i] = task.copyWith(labelName: labelName);
         changed = true;
       }
     }
@@ -528,19 +471,14 @@ class TaskProvider extends ChangeNotifier {
     if (changed) notifyListeners();
   }
 
-  void removeLabelFromTasks({
-    required int userId,
-    required int labelId,
-  }) {
+  void removeLabelFromTasks({required int userId, required int labelId}) {
     bool changed = false;
 
     for (int i = 0; i < _tasks.length; i++) {
       final task = _tasks[i];
 
       if (task.userId == userId && task.labelId == labelId) {
-        _tasks[i] = task.copyWith(
-          clearLabel: true,
-        );
+        _tasks[i] = task.copyWith(clearLabel: true);
         changed = true;
       }
     }

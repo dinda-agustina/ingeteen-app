@@ -43,8 +43,7 @@ class ReminderPlanner {
       // Deadline yang sudah tercapai dianggap overdue dan tidak diberi reminder.
       if (!deadlineLocal.isAfter(nowLocal)) continue;
 
-      final overrides = taskSettings[task.id] ??
-          const TaskReminderSettings();
+      final overrides = taskSettings[task.id] ?? const TaskReminderSettings();
 
       for (final type in ReminderType.values) {
         // Saklar utama selalu menang. Jika ON, override true/false per task
@@ -149,11 +148,7 @@ class ReminderPlanner {
         id <= ReminderConstants.notificationIdEnd;
   }
 
-  int _allocateUniqueId(
-    int taskId,
-    ReminderType type,
-    Set<int> usedIds,
-  ) {
+  int _allocateUniqueId(int taskId, ReminderType type, Set<int> usedIds) {
     var candidate = notificationIdFor(taskId, type);
 
     // Hash collision diselesaikan dengan linear probing di namespace IngeTeen.
@@ -203,14 +198,19 @@ class ReminderPlanner {
       case ReminderType.d1:
         return ReminderConstants.bodyD1;
       case ReminderType.dueDay:
+        final hour = deadline.hour % 12 == 0
+            ? 12
+            : deadline.hour % 12;
+        final minute = _twoDigits(deadline.minute);
+        final period = deadline.hour >= 12 ? 'PM' : 'AM';
+
         return '${ReminderConstants.bodyDueDayPrefix}'
-            '${_twoDigits(deadline.hour)}.${_twoDigits(deadline.minute)}';
+            '$hour:$minute $period';
     }
   }
 
   String _twoDigits(int value) => value.toString().padLeft(2, '0');
 }
-
 
 class _ReminderCandidate {
   final TaskModel task;

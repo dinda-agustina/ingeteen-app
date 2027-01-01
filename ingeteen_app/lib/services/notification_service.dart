@@ -54,12 +54,7 @@ class NotificationTapInfo {
   final String? actionId;
   final String? input;
 
-  const NotificationTapInfo({
-    this.id,
-    this.payload,
-    this.actionId,
-    this.input,
-  });
+  const NotificationTapInfo({this.id, this.payload, this.actionId, this.input});
 }
 
 /// Informasi notifikasi yang menyebabkan aplikasi dibuka dari kondisi mati.
@@ -84,7 +79,7 @@ typedef NotificationTapHandler = void Function(NotificationTapInfo info);
 /// ketika UI memanggil requestNotificationPermission() setelah tindakan user.
 class NotificationService {
   NotificationService({FlutterLocalNotificationsPlugin? plugin})
-      : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+    : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
   final FlutterLocalNotificationsPlugin _plugin;
 
@@ -99,11 +94,11 @@ class NotificationService {
 
   static const AndroidNotificationChannel _androidChannel =
       AndroidNotificationChannel(
-    NotificationServiceConstants.channelId,
-    NotificationServiceConstants.channelName,
-    description: NotificationServiceConstants.channelDescription,
-    importance: Importance.high,
-  );
+        NotificationServiceConstants.channelId,
+        NotificationServiceConstants.channelName,
+        description: NotificationServiceConstants.channelDescription,
+        importance: Importance.high,
+      );
 
   static const NotificationDetails _notificationDetails = NotificationDetails(
     android: AndroidNotificationDetails(
@@ -122,7 +117,7 @@ class NotificationService {
   Future<bool> initialize({
     NotificationTapHandler? onNotificationTap,
     DidReceiveBackgroundNotificationResponseCallback?
-        onBackgroundNotificationTap,
+    onBackgroundNotificationTap,
   }) {
     if (_initialized) return Future<bool>.value(true);
     final existingInitialization = _initializationFuture;
@@ -146,7 +141,8 @@ class NotificationService {
 
       final androidPlugin = _plugin
           .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>();
+            AndroidFlutterLocalNotificationsPlugin
+          >();
 
       // Pada platform selain Android, tidak ada izin exact alarm Android.
       if (androidPlugin == null) return true;
@@ -167,12 +163,13 @@ class NotificationService {
 
       final androidPlugin = _plugin
           .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>();
+            AndroidFlutterLocalNotificationsPlugin
+          >();
 
       if (androidPlugin == null) return true;
 
-      final alreadyGranted =
-          await androidPlugin.canScheduleExactNotifications();
+      final alreadyGranted = await androidPlugin
+          .canScheduleExactNotifications();
 
       if (alreadyGranted == true) return true;
 
@@ -190,11 +187,10 @@ class NotificationService {
   Future<bool> _initializeInternal({
     NotificationTapHandler? onNotificationTap,
     DidReceiveBackgroundNotificationResponseCallback?
-        onBackgroundNotificationTap,
+    onBackgroundNotificationTap,
   }) async {
     try {
       _timezoneReady = await _initializeDeviceTimezone();
-      if (!_timezoneReady) return false;
 
       const initializationSettings = InitializationSettings(
         android: AndroidInitializationSettings(
@@ -229,8 +225,7 @@ class NotificationService {
             debugPrintStack(stackTrace: stackTrace);
           }
         },
-        onDidReceiveBackgroundNotificationResponse:
-            onBackgroundNotificationTap,
+        onDidReceiveBackgroundNotificationResponse: onBackgroundNotificationTap,
       );
 
       if (initialized != true) {
@@ -258,9 +253,7 @@ class NotificationService {
       _timezoneIdentifier = timezoneInfo.identifier;
       return true;
     } catch (error, stackTrace) {
-      debugPrint(
-        '${NotificationServiceConstants.timezoneFallbackLog} $error',
-      );
+      debugPrint('${NotificationServiceConstants.timezoneFallbackLog} $error');
       debugPrintStack(stackTrace: stackTrace);
       _timezoneIdentifier = null;
       return false;
@@ -271,7 +264,8 @@ class NotificationService {
     try {
       final androidPlugin = _plugin
           .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>();
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       await androidPlugin?.createNotificationChannel(_androidChannel);
     } catch (error, stackTrace) {
       debugPrint('Gagal membuat notification channel: $error');
@@ -285,8 +279,10 @@ class NotificationService {
   Future<bool> openAppNotificationSettings() async {
     try {
       if (!_initialized) return false;
-      final androidPlugin = _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+      final androidPlugin = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       final opened = await androidPlugin?.openAppNotificationSettings();
       return opened ?? false;
     } catch (error, stackTrace) {
@@ -303,7 +299,8 @@ class NotificationService {
       if (!_initialized) return false;
       final androidPlugin = _plugin
           .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>();
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       final enabled = await androidPlugin?.areNotificationsEnabled();
       return enabled ?? false;
     } catch (error, stackTrace) {
@@ -313,17 +310,21 @@ class NotificationService {
     }
   }
 
-  /// Dipanggil hanya dari tindakan eksplisit pengguna di halaman Settings.
   Future<bool> requestNotificationPermission() async {
     try {
       if (!_initialized) return false;
+
       final androidPlugin = _plugin
           .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>();
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+
       if (androidPlugin == null) return false;
 
       final granted = await androidPlugin.requestNotificationsPermission();
+
       if (granted != null) return granted;
+
       return await areNotificationsEnabled();
     } catch (error, stackTrace) {
       debugPrint('Permintaan izin notifikasi gagal: $error');
@@ -355,9 +356,7 @@ class NotificationService {
       );
       return true;
     } catch (error, stackTrace) {
-      debugPrint(
-        'Gagal menjadwalkan reminder ${plan.notificationId}: $error',
-      );
+      debugPrint('Gagal menjadwalkan reminder ${plan.notificationId}: $error');
       debugPrintStack(stackTrace: stackTrace);
       return false;
     }

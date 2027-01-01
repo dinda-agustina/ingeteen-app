@@ -1,4 +1,3 @@
-
 enum DeadlineLevel { urgent, near, safe }
 
 class TaskModel {
@@ -71,13 +70,9 @@ class TaskModel {
       updatedAt: DateTime.now(),
 
       // Mempertahankan atau menghapus status Archive dan Trash.
-      archivedAt: clearArchivedAt
-          ? null
-          : (archivedAt ?? this.archivedAt),
+      archivedAt: clearArchivedAt ? null : (archivedAt ?? this.archivedAt),
 
-      deletedAt: clearDeletedAt
-          ? null
-          : (deletedAt ?? this.deletedAt),
+      deletedAt: clearDeletedAt ? null : (deletedAt ?? this.deletedAt),
     );
   }
 
@@ -89,19 +84,17 @@ class TaskModel {
       labelName: json['label_name'],
       judul: json['judul'],
       deskripsi: json['deskripsi'] ?? '',
-      deadline: DateTime.parse(json['deadline']),
-      isCompleted: json['is_completed'] == true ||
-          json['is_completed'] == 1,
-      createdAt: DateTime.parse(json['created_at']),
-      updatedAt: DateTime.parse(json['updated_at']),
+      deadline: DateTime.parse(json['deadline'].toString()).toLocal(),
+      isCompleted: json['is_completed'] == true || json['is_completed'] == 1,
+      createdAt: DateTime.parse(json['created_at'].toString()).toLocal(),
+      updatedAt: DateTime.parse(json['updated_at'].toString()).toLocal(),
 
-      // Membaca status Archive dan Trash dari response Laravel.
       archivedAt: json['archived_at'] != null
-          ? DateTime.parse(json['archived_at'].toString())
+          ? DateTime.parse(json['archived_at'].toString()).toLocal()
           : null,
 
       deletedAt: json['deleted_at'] != null
-          ? DateTime.parse(json['deleted_at'].toString())
+          ? DateTime.parse(json['deleted_at'].toString()).toLocal()
           : null,
     );
   }

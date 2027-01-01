@@ -1,9 +1,5 @@
 /// Jenis pengingat yang didukung IngeTeen.
-enum ReminderType {
-  d3,
-  d1,
-  dueDay,
-}
+enum ReminderType { d3, d1, dueDay }
 
 extension ReminderTypeDetails on ReminderType {
   /// Kode stabil yang dipakai dalam pemetaan ID dan payload.
@@ -68,10 +64,10 @@ abstract final class ReminderConstants {
   static const String preferenceSuffixD1 = 'd1';
   static const String preferenceSuffixDueDay = 'due_day';
 
-  static const String notificationTitleFallback = 'Pengingat IngeTeen';
-  static const String bodyD3 = 'Deadline 3 hari lagi';
-  static const String bodyD1 = 'Deadline besok';
-  static const String bodyDueDayPrefix = 'Deadline hari ini pukul ';
+  static const String notificationTitleFallback = 'IngeTeen Reminder';
+  static const String bodyD3 = 'Due in 3 days';
+  static const String bodyD1 = 'Due tomorrow';
+  static const String bodyDueDayPrefix = 'Due today at ';
 
   static const int maxScheduledReminders = 50;
 
@@ -102,8 +98,8 @@ class GlobalNotificationSettings {
     this.dueDayEnabled = true,
     this.reminderHour = ReminderConstants.defaultReminderHour,
     this.reminderMinute = ReminderConstants.defaultReminderMinute,
-  })  : assert(reminderHour >= 0 && reminderHour <= 23),
-        assert(reminderMinute >= 0 && reminderMinute <= 59);
+  }) : assert(reminderHour >= 0 && reminderHour <= 23),
+       assert(reminderMinute >= 0 && reminderMinute <= 59);
 
   bool isTypeEnabled(ReminderType type) {
     switch (type) {
@@ -135,13 +131,13 @@ class GlobalNotificationSettings {
   }
 
   Map<String, Object> toJson() => {
-        ReminderConstants.jsonEnabledKey: enabled,
-        ReminderConstants.jsonD3EnabledKey: d3Enabled,
-        ReminderConstants.jsonD1EnabledKey: d1Enabled,
-        ReminderConstants.jsonDueDayEnabledKey: dueDayEnabled,
-        ReminderConstants.jsonReminderHourKey: reminderHour,
-        ReminderConstants.jsonReminderMinuteKey: reminderMinute,
-      };
+    ReminderConstants.jsonEnabledKey: enabled,
+    ReminderConstants.jsonD3EnabledKey: d3Enabled,
+    ReminderConstants.jsonD1EnabledKey: d1Enabled,
+    ReminderConstants.jsonDueDayEnabledKey: dueDayEnabled,
+    ReminderConstants.jsonReminderHourKey: reminderHour,
+    ReminderConstants.jsonReminderMinuteKey: reminderMinute,
+  };
 
   factory GlobalNotificationSettings.fromJson(Map<String, dynamic> json) {
     return GlobalNotificationSettings(
@@ -150,9 +146,11 @@ class GlobalNotificationSettings {
       d1Enabled: json[ReminderConstants.jsonD1EnabledKey] as bool? ?? true,
       dueDayEnabled:
           json[ReminderConstants.jsonDueDayEnabledKey] as bool? ?? true,
-      reminderHour: json[ReminderConstants.jsonReminderHourKey] as int? ??
+      reminderHour:
+          json[ReminderConstants.jsonReminderHourKey] as int? ??
           ReminderConstants.defaultReminderHour,
-      reminderMinute: json[ReminderConstants.jsonReminderMinuteKey] as int? ??
+      reminderMinute:
+          json[ReminderConstants.jsonReminderMinuteKey] as int? ??
           ReminderConstants.defaultReminderMinute,
     );
   }
@@ -215,8 +213,7 @@ class TaskReminderSettings {
   }
 
   /// Menghapus seluruh override untuk tugas ini.
-  TaskReminderSettings resetAllToGlobal() =>
-      const TaskReminderSettings();
+  TaskReminderSettings resetAllToGlobal() => const TaskReminderSettings();
 
   TaskReminderSettings copyWith({
     bool? d3Enabled,
@@ -229,16 +226,17 @@ class TaskReminderSettings {
     return TaskReminderSettings(
       d3Enabled: clearD3Override ? null : (d3Enabled ?? this.d3Enabled),
       d1Enabled: clearD1Override ? null : (d1Enabled ?? this.d1Enabled),
-      dueDayEnabled:
-          clearDueDayOverride ? null : (dueDayEnabled ?? this.dueDayEnabled),
+      dueDayEnabled: clearDueDayOverride
+          ? null
+          : (dueDayEnabled ?? this.dueDayEnabled),
     );
   }
 
   Map<String, Object?> toJson() => {
-        ReminderConstants.jsonD3EnabledKey: d3Enabled,
-        ReminderConstants.jsonD1EnabledKey: d1Enabled,
-        ReminderConstants.jsonDueDayEnabledKey: dueDayEnabled,
-      };
+    ReminderConstants.jsonD3EnabledKey: d3Enabled,
+    ReminderConstants.jsonD1EnabledKey: d1Enabled,
+    ReminderConstants.jsonDueDayEnabledKey: dueDayEnabled,
+  };
 
   factory TaskReminderSettings.fromJson(Map<String, dynamic> json) {
     return TaskReminderSettings(

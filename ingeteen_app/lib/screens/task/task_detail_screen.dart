@@ -36,9 +36,9 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       final tasks = context.read<TaskProvider>().tasks;
       unawaited(
         context.read<ReminderCoordinator>().reloadSettings(
-              userId: widget.task.userId,
-              tasks: tasks,
-            ),
+          userId: widget.task.userId,
+          tasks: tasks,
+        ),
       );
     });
   }
@@ -71,10 +71,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     );
   }
 
-  Future<void> _resetTaskReminderType(
-    TaskModel task,
-    ReminderType type,
-  ) async {
+  Future<void> _resetTaskReminderType(TaskModel task, ReminderType type) async {
     final coordinator = context.read<ReminderCoordinator>();
     final taskProvider = context.read<TaskProvider>();
     final tasks = taskProvider.tasks;
@@ -106,8 +103,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
   }
 
   bool _isOverdue(TaskModel task) {
-    return !task.isCompleted &&
-        task.deadline.isBefore(DateTime.now());
+    return !task.isCompleted && task.deadline.isBefore(DateTime.now());
   }
 
   bool _isDeleting = false;
@@ -174,10 +170,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(13),
-        border: Border.all(
-          color: const Color(0xFFE8B9B3),
-          width: 1.2,
-        ),
+        border: Border.all(color: const Color(0xFFE8B9B3), width: 1.2),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -209,10 +202,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 4,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: const Color(0xFFFFE9E9),
                   borderRadius: BorderRadius.circular(20),
@@ -234,11 +224,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
           const Text(
             "Missed the deadline? It's okay. "
             "You can still make a new plan and get back on track.",
-            style: TextStyle(
-              color: mutedText,
-              fontSize: 10,
-              height: 1.5,
-            ),
+            style: TextStyle(color: mutedText, fontSize: 10, height: 1.5),
           ),
 
           const SizedBox(height: 12),
@@ -250,16 +236,10 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
               onPressed: (_isDeleting || _isArchiving)
                   ? null
                   : () => _editTask(task),
-              icon: const Icon(
-                Icons.edit_calendar_outlined,
-                size: 15,
-              ),
+              icon: const Icon(Icons.edit_calendar_outlined, size: 15),
               label: const Text(
                 'Reschedule Deadline',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: orange,
@@ -473,11 +453,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 const Text(
                   'This task has been moved to your archive.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: mutedText,
-                    fontSize: 11,
-                    height: 1.5,
-                  ),
+                  style: TextStyle(color: mutedText, fontSize: 11, height: 1.5),
                 ),
 
                 const SizedBox(height: 20),
@@ -524,9 +500,9 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
 
     try {
       await context.read<TaskProvider>().archiveTask(
-            task.id,
-            userId: task.userId,
-          );
+        task.id,
+        userId: task.userId,
+      );
 
       if (!mounted) return;
 
@@ -542,9 +518,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Failed to archive task. Please try again.',
-          ),
+          content: Text('Failed to archive task. Please try again.'),
         ),
       );
     } finally {
@@ -622,8 +596,9 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
 
     final reminderCoordinator = context.watch<ReminderCoordinator>();
     final globalReminderSettings = reminderCoordinator.globalSettings;
-    final taskReminderSettings =
-        reminderCoordinator.taskSettingsFor(currentTask.id);
+    final taskReminderSettings = reminderCoordinator.taskSettingsFor(
+      currentTask.id,
+    );
     final reminderPlans = const ReminderPlanner().buildPlans(
       tasks: [currentTask],
       userId: currentTask.userId,
@@ -631,8 +606,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       taskSettings: {currentTask.id: taskReminderSettings},
       now: DateTime.now(),
     );
-    final plannedReminderTypes =
-        reminderPlans.map((plan) => plan.type).toSet();
+    final plannedReminderTypes = reminderPlans.map((plan) => plan.type).toSet();
 
     final priorityColor = _priorityColor(currentTask);
 
@@ -658,13 +632,8 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
           // EDIT BUTTON
           IconButton(
             tooltip: 'Edit Task',
-            onPressed: _isArchiving
-                ? null
-                : () => _editTask(currentTask),
-            icon: const Icon(
-              Icons.edit_outlined,
-              size: 20,
-            ),
+            onPressed: _isArchiving ? null : () => _editTask(currentTask),
+            icon: const Icon(Icons.edit_outlined, size: 20),
           ),
 
           // ARCHIVE BUTTON
@@ -682,11 +651,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                       color: navy,
                     ),
                   )
-                : const Icon(
-                    Icons.archive_outlined,
-                    color: navy,
-                    size: 20,
-                  ),
+                : const Icon(Icons.archive_outlined, color: navy, size: 20),
           ),
 
           // DELETE BUTTON
@@ -695,11 +660,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
             onPressed: (_isDeleting || _isArchiving)
                 ? null
                 : () => _deleteTask(currentTask),
-            icon: const Icon(
-              Icons.delete_outline,
-              color: Colors.red,
-              size: 20,
-            ),
+            icon: const Icon(Icons.delete_outline, color: Colors.red, size: 20),
           ),
 
           const SizedBox(width: 6),
@@ -955,8 +916,9 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 width: double.infinity,
                 height: 40,
                 child: ElevatedButton(
-                  onPressed: _isUpdatingStatus || _isDeleting || _isArchiving ? null
-                    : () => _toggleTaskStatus(currentTask),
+                  onPressed: _isUpdatingStatus || _isDeleting || _isArchiving
+                      ? null
+                      : () => _toggleTaskStatus(currentTask),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: orange,
                     foregroundColor: navy,
@@ -1044,7 +1006,8 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
               Text(
                 statusText,
                 style: TextStyle(
-                  color: (!globalSettings.enabled ||
+                  color:
+                      (!globalSettings.enabled ||
                           !permissionGranted ||
                           !plannedTypes.contains(type) ||
                           !enabled)
@@ -1097,13 +1060,8 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       ),
       child: Text(
         message,
-        style: const TextStyle(
-          color: navy,
-          fontSize: 9,
-          height: 1.4,
-        ),
+        style: const TextStyle(color: navy, fontSize: 9, height: 1.4),
       ),
     );
   }
-
 }

@@ -6,21 +6,16 @@ class LabelService {
   final ApiService _apiService;
 
   LabelService({ApiService? apiService})
-      : _apiService = apiService ?? ApiService();
+    : _apiService = apiService ?? ApiService();
 
   // Mengambil seluruh label milik user.
   Future<List<LabelModel>> getLabels() async {
-    final response = await _apiService.get(
-      ApiConfig.labels,
-      withToken: true,
-    );
+    final response = await _apiService.get(ApiConfig.labels, withToken: true);
 
     final data = response['data'] as List;
 
     return data.map((item) {
-      return LabelModel.fromJson(
-        Map<String, dynamic>.from(item),
-      );
+      return LabelModel.fromJson(Map<String, dynamic>.from(item));
     }).toList();
   }
 
@@ -39,9 +34,7 @@ class LabelService {
       },
     );
 
-    return LabelModel.fromJson(
-      Map<String, dynamic>.from(response['data']),
-    );
+    return LabelModel.fromJson(Map<String, dynamic>.from(response['data']));
   }
 
   // Memperbarui label.
@@ -59,16 +52,11 @@ class LabelService {
       },
     );
 
-    return LabelModel.fromJson(
-      Map<String, dynamic>.from(response['data']),
-    );
+    return LabelModel.fromJson(Map<String, dynamic>.from(response['data']));
   }
 
   // Menghapus label.
   Future<void> deleteLabel(int id) async {
-    await _apiService.delete(
-      '${ApiConfig.labels}/$id',
-      withToken: true,
-    );
+    await _apiService.delete('${ApiConfig.labels}/$id', withToken: true);
   }
 }

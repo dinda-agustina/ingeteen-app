@@ -49,10 +49,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
   List<ArchivedTask> _getVisibleTasks(List<ArchivedTask> items) {
     return items.where((item) {
       return item.task.isCompleted == _showCompleted;
-    }).toList()
-      ..sort(
-        (a, b) => b.archivedAt.compareTo(a.archivedAt),
-      );
+    }).toList()..sort((a, b) => b.archivedAt.compareTo(a.archivedAt));
   }
 
   void _changeTab(bool completed) {
@@ -100,13 +97,9 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
       );
 
       if (allSelected) {
-        _selectedIds.removeAll(
-          tasks.map((item) => item.task.id),
-        );
+        _selectedIds.removeAll(tasks.map((item) => item.task.id));
       } else {
-        _selectedIds.addAll(
-          tasks.map((item) => item.task.id),
-        );
+        _selectedIds.addAll(tasks.map((item) => item.task.id));
       }
 
       _isSelectionMode = _selectedIds.isNotEmpty;
@@ -318,9 +311,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
   Future<bool> _confirmMoveToTrash(int count) {
     return _showConfirmationDialog(
       heading: 'Move to Trash',
-      title: count == 1
-          ? 'Delete item?'
-          : 'Delete $count items?',
+      title: count == 1 ? 'Delete item?' : 'Delete $count items?',
       description: count == 1
           ? 'This item will be moved to Trash. You can restore it later from the Trash page.'
           : 'These $count items will be moved to Trash. You can restore them later from the Trash page.',
@@ -334,9 +325,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
   Future<bool> _confirmUnarchive(int count) {
     return _showConfirmationDialog(
       heading: 'Move out of Archive',
-      title: count == 1
-          ? 'Unarchive 1 item?'
-          : 'Unarchive $count items?',
+      title: count == 1 ? 'Unarchive 1 item?' : 'Unarchive $count items?',
       description: count == 1
           ? 'This item will return to its original list. You can archive it again anytime.'
           : 'These $count items will return to their original list. You can archive them again anytime.',
@@ -347,10 +336,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
     );
   }
 
-  Future<void> _moveTasksToTrash(
-    List<int> taskIds,
-    int userId,
-  ) async {
+  Future<void> _moveTasksToTrash(List<int> taskIds, int userId) async {
     if (taskIds.isEmpty || _isProcessing) return;
 
     final confirmed = await _confirmMoveToTrash(taskIds.length);
@@ -365,10 +351,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
       final provider = context.read<TaskProvider>();
 
       for (final id in taskIds) {
-        await provider.deleteArchivedTask(
-          id,
-          userId: userId,
-        );
+        await provider.deleteArchivedTask(id, userId: userId);
       }
 
       if (!mounted) return;
@@ -402,10 +385,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
     }
   }
 
-  Future<void> _unarchiveTasks(
-    List<int> taskIds,
-    int userId,
-  ) async {
+  Future<void> _unarchiveTasks(List<int> taskIds, int userId) async {
     if (taskIds.isEmpty || _isProcessing) return;
 
     final confirmed = await _confirmUnarchive(taskIds.length);
@@ -420,10 +400,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
       final provider = context.read<TaskProvider>();
 
       for (final id in taskIds) {
-        await provider.unarchiveTask(
-          id,
-          userId: userId,
-        );
+        await provider.unarchiveTask(id, userId: userId);
       }
 
       if (!mounted) return;
@@ -474,10 +451,9 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
     final visibleTasks = _getVisibleTasks(allItems);
     final selectedCount = _selectedIds.length;
 
-    final allVisibleSelected = visibleTasks.isNotEmpty &&
-        visibleTasks.every(
-          (item) => _selectedIds.contains(item.task.id),
-        );
+    final allVisibleSelected =
+        visibleTasks.isNotEmpty &&
+        visibleTasks.every((item) => _selectedIds.contains(item.task.id));
 
     return Scaffold(
       backgroundColor: cream,
@@ -539,17 +515,11 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
           children: [
             _buildTabs(),
             if (_isSelectionMode && visibleTasks.isNotEmpty)
-              _buildSelectionHeader(
-                allVisibleSelected,
-                visibleTasks,
-              ),
+              _buildSelectionHeader(allVisibleSelected, visibleTasks),
             Expanded(
               child: user == null || visibleTasks.isEmpty
                   ? _buildEmptyState()
-                  : _buildTaskList(
-                      visibleTasks,
-                      user.id,
-                    ),
+                  : _buildTaskList(visibleTasks, user.id),
             ),
           ],
         ),
@@ -599,9 +569,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
           decoration: BoxDecoration(
             color: selected ? Colors.white : Colors.transparent,
             borderRadius: BorderRadius.circular(8),
-            border: selected
-                ? Border.all(color: orange, width: 0.9)
-                : null,
+            border: selected ? Border.all(color: orange, width: 0.9) : null,
           ),
           alignment: Alignment.center,
           child: Text(
@@ -628,33 +596,22 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
           const Expanded(
             child: Text(
               'Choose items to manage',
-              style: TextStyle(
-                color: muted,
-                fontSize: 11,
-              ),
+              style: TextStyle(color: muted, fontSize: 11),
             ),
           ),
           TextButton(
-            onPressed: _isProcessing
-                ? null
-                : () => _selectAll(visibleTasks),
+            onPressed: _isProcessing ? null : () => _selectAll(visibleTasks),
             style: TextButton.styleFrom(
               backgroundColor: const Color(0xFFF0EDE4),
               foregroundColor: navy,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 9,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(9),
               ),
             ),
             child: Text(
               allSelected ? 'Deselect all' : 'Select all',
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-              ),
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -700,9 +657,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
     final dateFormat = DateFormat('dd MMM yyyy • HH:mm');
 
     return GestureDetector(
-      onTap: _isSelectionMode
-          ? () => _toggleSelection(task.id)
-          : null,
+      onTap: _isSelectionMode ? () => _toggleSelection(task.id) : null,
       onLongPress: !_isSelectionMode
           ? () {
               _startSelection();
@@ -717,9 +672,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
           color: isSelected ? selectedBlue : Colors.white,
           borderRadius: BorderRadius.circular(13),
           border: Border.all(
-            color: isSelected
-                ? navy
-                : _getDeadlineBorderColor(task),
+            color: isSelected ? navy : _getDeadlineBorderColor(task),
             width: isSelected ? 1.1 : 1.3,
           ),
           boxShadow: [
@@ -758,11 +711,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
                 task.deskripsi,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: muted,
-                  fontSize: 10,
-                  height: 1.4,
-                ),
+                style: const TextStyle(color: muted, fontSize: 10, height: 1.4),
               ),
             ],
             const SizedBox(height: 8),
@@ -811,27 +760,17 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
       decoration: BoxDecoration(
         color: selected ? navy : Colors.white,
         borderRadius: BorderRadius.circular(5),
-        border: Border.all(
-          color: selected ? navy : muted,
-          width: 1,
-        ),
+        border: Border.all(color: selected ? navy : muted, width: 1),
       ),
       child: selected
-          ? const Icon(
-              Icons.check,
-              color: Colors.white,
-              size: 14,
-            )
+          ? const Icon(Icons.check, color: Colors.white, size: 14)
           : null,
     );
   }
 
   Widget _buildLabelChip(String label) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 8,
-        vertical: 4,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: const Color(0xFFE5EEFF),
         borderRadius: BorderRadius.circular(20),
@@ -850,30 +789,16 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
   Widget _buildDateRow(IconData icon, String text) {
     return Row(
       children: [
-        Icon(
-          icon,
-          size: 11,
-          color: muted,
-        ),
+        Icon(icon, size: 11, color: muted),
         const SizedBox(width: 5),
         Expanded(
-          child: Text(
-            text,
-            style: const TextStyle(
-              color: muted,
-              fontSize: 9,
-            ),
-          ),
+          child: Text(text, style: const TextStyle(color: muted, fontSize: 9)),
         ),
       ],
     );
   }
 
-  Widget _buildCardAction(
-    String title,
-    Color color,
-    VoidCallback onTap,
-  ) {
+  Widget _buildCardAction(String title, Color color, VoidCallback onTap) {
     return GestureDetector(
       onTap: _isProcessing ? null : onTap,
       child: Text(
@@ -907,10 +832,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
                 height: 42,
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  border: Border.all(
-                    color: navy,
-                    width: 1,
-                  ),
+                  border: Border.all(color: navy, width: 1),
                   borderRadius: BorderRadius.circular(11),
                 ),
                 child: const Icon(
@@ -933,10 +855,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
             const Text(
               'Archived notes and tasks will appear here.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: muted,
-                fontSize: 10,
-              ),
+              style: TextStyle(color: muted, fontSize: 10),
             ),
           ],
         ),
@@ -951,9 +870,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
       padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
       decoration: const BoxDecoration(
         color: cream,
-        border: Border(
-          top: BorderSide(color: cardBorder),
-        ),
+        border: Border(top: BorderSide(color: cardBorder)),
       ),
       child: SafeArea(
         top: false,
@@ -963,10 +880,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
           children: [
             Text(
               '${_selectedIds.length} item${_selectedIds.length == 1 ? '' : 's'} selected',
-              style: const TextStyle(
-                color: muted,
-                fontSize: 10,
-              ),
+              style: const TextStyle(color: muted, fontSize: 10),
             ),
             const SizedBox(height: 9),
             Row(
@@ -977,15 +891,11 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
                     child: ElevatedButton(
                       onPressed: _isProcessing || userId == null
                           ? null
-                          : () => _unarchiveTasks(
-                                selectedIds,
-                                userId,
-                              ),
+                          : () => _unarchiveTasks(selectedIds, userId),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: navy,
                         foregroundColor: Colors.white,
-                        disabledBackgroundColor:
-                            navy.withValues(alpha: 0.5),
+                        disabledBackgroundColor: navy.withValues(alpha: 0.5),
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(9),
@@ -1017,15 +927,11 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
                     child: ElevatedButton(
                       onPressed: _isProcessing || userId == null
                           ? null
-                          : () => _moveTasksToTrash(
-                                selectedIds,
-                                userId,
-                              ),
+                          : () => _moveTasksToTrash(selectedIds, userId),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: softRed,
                         foregroundColor: red,
-                        disabledBackgroundColor:
-                            softRed.withValues(alpha: 0.5),
+                        disabledBackgroundColor: softRed.withValues(alpha: 0.5),
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(9),
@@ -1053,8 +959,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
   Widget _buildDrawer() {
     const selectedBackground = Color(0xFFFFE8B0);
 
-    final username =
-        context.read<AuthProvider>().user?.username ?? 'User';
+    final username = context.read<AuthProvider>().user?.username ?? 'User';
 
     Widget menuItem(
       IconData icon,
@@ -1070,18 +975,13 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
         ),
         child: ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-          leading: Icon(
-            icon,
-            color: navy,
-            size: 20,
-          ),
+          leading: Icon(icon, color: navy, size: 20),
           title: Text(
             title,
             style: TextStyle(
               color: navy,
               fontSize: 14,
-              fontWeight:
-                  selected ? FontWeight.bold : FontWeight.normal,
+              fontWeight: selected ? FontWeight.bold : FontWeight.normal,
             ),
           ),
           onTap: onTap,
@@ -1218,11 +1118,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
                           (_) => false,
                         );
                       },
-                      icon: const Icon(
-                        Icons.logout,
-                        color: navy,
-                        size: 20,
-                      ),
+                      icon: const Icon(Icons.logout, color: navy, size: 20),
                     ),
                   ],
                 ),

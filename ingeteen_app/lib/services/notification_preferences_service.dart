@@ -18,15 +18,12 @@ class NotificationPreferencesService {
   static const String _globalKeySuffix = '_global';
   static const String _taskKeySegment = '_task_';
 
-  String _globalKey(int userId) =>
-      '$_keyPrefix$userId$_globalKeySuffix';
+  String _globalKey(int userId) => '$_keyPrefix$userId$_globalKeySuffix';
 
   String _taskKey(int userId, int taskId) =>
       '$_keyPrefix$userId$_taskKeySegment$taskId';
 
-  Future<GlobalNotificationSettings> loadGlobalSettings(
-    int userId,
-  ) async {
+  Future<GlobalNotificationSettings> loadGlobalSettings(int userId) async {
     try {
       final preferences = await SharedPreferences.getInstance();
       final encoded = preferences.getString(_globalKey(userId));
@@ -82,9 +79,7 @@ class NotificationPreferencesService {
 
       return TaskReminderSettings.fromJson(decoded);
     } catch (error, stackTrace) {
-      debugPrint(
-        'Gagal membaca pengaturan reminder task $taskId: $error',
-      );
+      debugPrint('Gagal membaca pengaturan reminder task $taskId: $error');
       debugPrintStack(stackTrace: stackTrace);
       return const TaskReminderSettings();
     }
@@ -97,10 +92,7 @@ class NotificationPreferencesService {
     final result = <int, TaskReminderSettings>{};
 
     for (final taskId in taskIds.toSet()) {
-      final settings = await loadTaskSettings(
-        userId: userId,
-        taskId: taskId,
-      );
+      final settings = await loadTaskSettings(userId: userId, taskId: taskId);
       if (settings.hasOverrides) {
         result[taskId] = settings;
       }
@@ -128,9 +120,7 @@ class NotificationPreferencesService {
         jsonEncode(settings.toJson()),
       );
     } catch (error, stackTrace) {
-      debugPrint(
-        'Gagal menyimpan pengaturan reminder task $taskId: $error',
-      );
+      debugPrint('Gagal menyimpan pengaturan reminder task $taskId: $error');
       debugPrintStack(stackTrace: stackTrace);
       return false;
     }
@@ -145,9 +135,7 @@ class NotificationPreferencesService {
       final preferences = await SharedPreferences.getInstance();
       return await preferences.remove(_taskKey(userId, taskId));
     } catch (error, stackTrace) {
-      debugPrint(
-        'Gagal menghapus pengaturan reminder task $taskId: $error',
-      );
+      debugPrint('Gagal menghapus pengaturan reminder task $taskId: $error');
       debugPrintStack(stackTrace: stackTrace);
       return false;
     }

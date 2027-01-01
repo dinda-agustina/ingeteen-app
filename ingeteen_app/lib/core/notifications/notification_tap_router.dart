@@ -79,10 +79,7 @@ abstract final class NotificationTapRouter {
       final user = authProvider.user;
       if (!authProvider.isLoggedIn || user == null) {
         if (navigator.mounted) {
-          navigator.pushNamedAndRemoveUntil(
-            AppRoutes.login,
-            (route) => false,
-          );
+          navigator.pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
         }
         return;
       }
@@ -106,10 +103,7 @@ abstract final class NotificationTapRouter {
         return;
       }
 
-      final TaskModel? task = taskProvider.getTaskById(
-        taskId,
-        userId: userId,
-      );
+      final TaskModel? task = taskProvider.getTaskById(taskId, userId: userId);
 
       if (task == null ||
           task.userId != userId ||
@@ -121,9 +115,7 @@ abstract final class NotificationTapRouter {
 
       unawaited(
         navigator.push<void>(
-          MaterialPageRoute<void>(
-            builder: (_) => TaskDetailScreen(task: task),
-          ),
+          MaterialPageRoute<void>(builder: (_) => TaskDetailScreen(task: task)),
         ),
       );
     } catch (error, stackTrace) {
@@ -141,10 +133,7 @@ abstract final class NotificationTapRouter {
   }
 
   static void _goHome(NavigatorState navigator) {
-    navigator.pushNamedAndRemoveUntil(
-      AppRoutes.home,
-      (route) => false,
-    );
+    navigator.pushNamedAndRemoveUntil(AppRoutes.home, (route) => false);
   }
 
   static int? _readTaskId(String? payload) {
@@ -155,8 +144,7 @@ abstract final class NotificationTapRouter {
       if (decoded is! Map<String, dynamic>) return null;
 
       final rawTaskId = decoded[ReminderConstants.payloadTaskIdKey];
-      final reminderType =
-          decoded[ReminderConstants.payloadReminderTypeKey];
+      final reminderType = decoded[ReminderConstants.payloadReminderTypeKey];
 
       const validReminderTypes = {
         ReminderConstants.payloadTypeD3,
@@ -170,9 +158,7 @@ abstract final class NotificationTapRouter {
       }
 
       if (rawTaskId is int && rawTaskId > 0) return rawTaskId;
-      if (rawTaskId is num &&
-          rawTaskId > 0 &&
-          rawTaskId == rawTaskId.toInt()) {
+      if (rawTaskId is num && rawTaskId > 0 && rawTaskId == rawTaskId.toInt()) {
         return rawTaskId.toInt();
       }
 
